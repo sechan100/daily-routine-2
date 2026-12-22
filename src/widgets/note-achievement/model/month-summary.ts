@@ -15,7 +15,7 @@ export type DayTasks = {
 export type NoteMonthSummary = {
   // 노트가 있는 날 수
   trackedDays: number;
-  // 모든 task를 완료(accomplished)한 날 수. task가 하나도 없는 노트는 세지 않는다.
+  // 모든 task를 완료(accomplished)한 날 수. 건너뛴 task는 빼고 보며, 남는 task가 하나도 없는 노트는 세지 않는다.
   perfectDays: number;
   totalTasks: number;
   accomplishedTasks: number;
@@ -34,7 +34,8 @@ const summarize = (days: DayTasks[], month: Month, today: Day): NoteMonthSummary
   let totalTasks = 0;
   let accomplishedTasks = 0;
   let perfectDays = 0;
-  for(const { tasks } of targets){
+  for(const { tasks: allTasks } of targets){
+    const tasks = allTasks.filter(t => t.state !== "skipped");
     const accomplished = tasks.filter(t => t.state === "accomplished").length;
     totalTasks += tasks.length;
     accomplishedTasks += accomplished;

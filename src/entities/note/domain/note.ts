@@ -1,7 +1,8 @@
 import { isTask, isTaskGroup, NotePerformance, NoteElement, RoutineNote, Task, TaskGroup, TaskParent } from "./note.type";
 
+// 건너뛴 task는 하지 않기로 한 일이므로 모든 수치에서 뺀다.
 const getPerformance = (note: RoutineNote): NotePerformance => {
-  const tasks = note.children.flatMap(t => isTaskGroup(t) ? t.children : [t as Task]);
+  const tasks = flatten(note).filter(t => t.state !== "skipped");
   const totalTasks = tasks.length;
   const completedTasks = tasks.filter(t => t.state !== "un-checked").length;
   const uncompletedTasks = totalTasks - completedTasks;

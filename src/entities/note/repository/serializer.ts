@@ -78,7 +78,7 @@ const parseTask = (line: string): Task | null => {
   line = line.trim();
   if(line === '') return null;
 
-  const avaliableCheckMarkChars = [ ' ', ...checkboxChars.accomplished, ...checkboxChars.failed];
+  const avaliableCheckMarkChars = [ ' ', ...checkboxChars.accomplished, ...checkboxChars.failed, ...checkboxChars.skipped];
 
   // name 그룹은 greedy로 매칭하여 마지막 %%...%% 쌍을 메타데이터로 사용한다. (이름에 '%'가 포함된 경우 대비)
   // 메타데이터 뒤에는 인라인 태그(' #tag1 #tag2')가 올 수 있다. 태그의 원본은 메타데이터 JSON이므로 파싱하지 않고 허용만 한다.
@@ -95,6 +95,9 @@ const parseTask = (line: string): Task | null => {
     }
     else if(checkboxChars.failed.includes(match[1])){
       return 'failed';
+    }
+    else if(checkboxChars.skipped.includes(match[1])){
+      return 'skipped';
     }
     else if(match[1] === ' '){
       return 'un-checked';
@@ -221,6 +224,7 @@ const switchStateToChar = (state: TaskState) => {
   return switchTo<TaskState, string>(state, {
     'accomplished': checkboxChars.accomplished[0],
     'failed': checkboxChars.failed[0],
+    'skipped': checkboxChars.skipped[0],
     'un-checked': ' '
   });
 }

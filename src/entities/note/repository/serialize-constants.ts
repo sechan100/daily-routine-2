@@ -8,6 +8,7 @@
 export const checkboxChars = {
   accomplished: ['x', 'X'],
   failed: ['f', 'F'],
+  skipped: ['-'],
 }
 
 // 플러그인이 관리하는 '# Tasks' 섹션의 heading을 찾는 정규식. 1번 그룹은 heading 앞의 줄바꿈이다.

@@ -49,6 +49,9 @@ const collectOccurrences = (days: DayTasks[], routineName: string): RoutineOccur
 // 미래의 회차는 아직 결과가 정해지지 않았으므로 어떤 통계에도 넣지 않는다.
 const isFuture = (day: Day, today: Day) => day.wholeDayDiff(today) > 0;
 
+// 건너뛴 회차는 하지 않기로 한 날이므로 예정된 회차로 세지 않는다. (연속 기록을 끊지도, 늘리지도 않는다)
+const isSkipped = (o: RoutineOccurrence) => o.state === "skipped";
+
 // 오늘의 미체크 회차는 아직 진행 중이므로 연속 기록을 끊지 않는다.
 const isPendingToday = (o: RoutineOccurrence, today: Day) => o.state === "un-checked" && o.day.wholeDayDiff(today) === 0;
 
@@ -58,7 +61,7 @@ const isPendingToday = (o: RoutineOccurrence, today: Day) => o.state === "un-che
  * 'failed'이거나 지나간 날의 미체크 회차는 연속 기록을 끊는다.
  */
 const computeStreak = (occurrences: RoutineOccurrence[], today: Day): RoutineStreak => {
-  const settled = occurrences.filter(o => !isFuture(o.day, today) && !isPendingToday(o, today));
+  const settled = occurrences.filter(o => !isFuture(o.day, today) && !isPendingToday(o, today) && !isSkipped(o));
 
   let longest = 0;
   let run = 0;
@@ -78,7 +81,7 @@ const computeStreak = (occurrences: RoutineOccurrence[], today: Day): RoutineStr
 
 // 해당 월의 오늘까지 회차 중 완료한 회차 수. 오늘의 미체크 회차는 예정에는 포함된다.
 const summarizeMonth = (occurrences: RoutineOccurrence[], month: Month, today: Day): RoutineMonthSummary => {
-  const inMonth = occurrences.filter(o => o.day.isSameMonth(month.startDay) && !isFuture(o.day, today));
+  const inMonth = occurrences.filter(o => o.day.isSameMonth(month.startDay) && !isFuture(o.day, today) && !isSkipped(o));
   return {
     done: inMonth.filter(o => o.state === "accomplished").length,
     scheduled: inMonth.length,

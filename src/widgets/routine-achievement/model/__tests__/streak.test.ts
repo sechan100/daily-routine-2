@@ -106,6 +106,26 @@ describe("computeStreak", () => {
     expect(computeStreak(os, at("2025-03-10"))).toEqual({ current: 1, longest: 1 });
   });
 
+  it("건너뛴 회차는 연속 기록을 끊지도 늘리지도 않는다", () => {
+    const os = occurrences(
+      ["2025-03-06", "accomplished"],
+      ["2025-03-07", "accomplished"],
+      ["2025-03-08", "skipped"],
+      ["2025-03-09", "accomplished"],
+      ["2025-03-10", "skipped"],
+    );
+    expect(computeStreak(os, at("2025-03-10"))).toEqual({ current: 3, longest: 3 });
+  });
+
+  it("건너뛴 회차 앞에서 이미 끊긴 기록을 이어 주지는 않는다", () => {
+    const os = occurrences(
+      ["2025-03-07", "accomplished"],
+      ["2025-03-08", "failed"],
+      ["2025-03-09", "skipped"],
+    );
+    expect(computeStreak(os, at("2025-03-10"))).toEqual({ current: 0, longest: 1 });
+  });
+
   it("노트가 없는 날(회차 없음)은 연속 기록을 끊지 않는다", () => {
     // 월·수·금만 기록이 있는 주 3회 루틴
     const os = occurrences(
@@ -163,6 +183,15 @@ describe("summarizeMonth", () => {
 
   it("해당 월의 오늘까지 회차만 세고, 오늘의 미체크 회차는 예정에 포함한다", () => {
     expect(summarizeMonth(os, feb, at("2025-02-03"))).toEqual({ done: 1, scheduled: 3 });
+  });
+
+  it("건너뛴 회차는 예정에서 뺀다", () => {
+    const withSkip = occurrences(
+      ["2025-02-01", "accomplished"],
+      ["2025-02-02", "skipped"],
+      ["2025-02-03", "failed"],
+    );
+    expect(summarizeMonth(withSkip, feb, at("2025-02-10"))).toEqual({ done: 1, scheduled: 2 });
   });
 
   it("월의 첫날과 마지막 날 경계를 정확히 나눈다", () => {

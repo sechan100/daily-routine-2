@@ -81,6 +81,18 @@ const FailedCheckMark = () => {
   </>)
 }
 
+const SkippedCheckMark = () => {
+  return (
+    <polyline
+      points="12 50 88 50"
+      css={{
+        strokeWidth: 15,
+        stroke: "var(--text-muted)",
+      }}
+    />
+  )
+}
+
 
 
 interface Props {
@@ -101,6 +113,7 @@ export const TaskCheckbox = ({
   // findDOMNode(StrictMode 경고)를 피하려고 CSSTransition에 노드를 직접 알려준다.
   const accomplishRef = useRef<HTMLSpanElement>(null);
   const failedRef = useRef<HTMLSpanElement>(null);
+  const skippedRef = useRef<HTMLSpanElement>(null);
   return (
     <div
       className={bem("cbx", "", className)}
@@ -167,6 +180,17 @@ export const TaskCheckbox = ({
       >
         <CheckMarkWrapper ref={failedRef} size={size}>
           {customFailedSVG ?? <FailedCheckMark />}
+        </CheckMarkWrapper>
+      </CSSTransition>
+      <CSSTransition
+        nodeRef={skippedRef}
+        in={state === "skipped"}
+        timeout={{ enter: MARK_ENTER_MS, exit: MARK_EXIT_MS }}
+        classNames={MARK_CLASS}
+        unmountOnExit
+      >
+        <CheckMarkWrapper ref={skippedRef} size={size}>
+          <SkippedCheckMark />
         </CheckMarkWrapper>
       </CSSTransition>
     </div>

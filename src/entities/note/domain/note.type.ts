@@ -40,7 +40,8 @@ export const isTaskGroup = (taskGroup: unknown): taskGroup is TaskGroup => {
 export type TaskParent = RoutineNote | TaskGroup;
 
 export type TaskType = "routine" | "todo";
-export type TaskState = "un-checked" | "accomplished" | "failed";
+// 'skipped'는 이번에는 하지 않기로 한 task다. 실패와 달리 달성률과 연속 기록에 영향을 주지 않는다.
+export type TaskState = "un-checked" | "accomplished" | "failed" | "skipped";
 export type Task = NoteElement & {
   elementType: "task";
   taskType: TaskType;
@@ -55,7 +56,7 @@ export const isTask = (task: unknown): task is Task => {
   const candidate = task as Task;
   const elementType = candidate.elementType === "task";
   const hasTaskType = candidate.taskType === "routine" || candidate.taskType === "todo";
-  const hasState = candidate.state === "un-checked" || candidate.state === "accomplished" || candidate.state === "failed";
+  const hasState = candidate.state === "un-checked" || candidate.state === "accomplished" || candidate.state === "failed" || candidate.state === "skipped";
   const hasShowOnCalendar = typeof candidate.showOnCalendar === "boolean";
   return elementType && hasTaskType && hasState && hasShowOnCalendar;
 }

@@ -77,12 +77,17 @@ const chipStateCss: Record<TaskState, ReturnType<typeof css> | null> = {
     color: "var(--text-muted)",
     borderInlineStartColor: "var(--text-error)",
   }),
+  "skipped": css({
+    color: "var(--text-faint)",
+    borderInlineStartColor: "var(--text-faint)",
+  }),
 };
 
 const taskChipLabel = (task: Task): string => {
   switch(task.state){
     case "accomplished": return t("stats.calendar.taskDone", { name: task.name });
     case "failed": return t("stats.calendar.taskFailed", { name: task.name });
+    case "skipped": return t("stats.calendar.taskSkipped", { name: task.name });
     default: return task.name;
   }
 }

@@ -63,6 +63,14 @@ describe("serializer round-trip: 태그 없는 태스크 (하위 호환)", () =>
     expect(parsed).toEqual(note);
   });
 
+  it("건너뛴 task는 '[-]'로 쓰고 다시 읽는다", () => {
+    const note: RoutineNote = { day: day(), children: [routineTask({ state: "skipped" }), todoTask({ state: "skipped" })] };
+    const content = serializeRoutineNote(note);
+    expect(content).toContain('- [-] [[Workout]]%%');
+    expect(content).toContain('- [-] Buy milk%%');
+    expect(parseRoutineNote(day(), content)).toEqual(note);
+  });
+
   it("구버전 형식의 라인(메타데이터에 tags 없음)은 tags가 빈 배열로 파싱된다", () => {
     const content = [
       "# Tasks",

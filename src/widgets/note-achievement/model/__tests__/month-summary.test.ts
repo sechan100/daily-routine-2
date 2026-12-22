@@ -56,6 +56,23 @@ describe("NoteMonthSummarizer.summarize", () => {
     expect(rs.perfectDays).toBe(0);
   });
 
+  it("건너뛴 task는 비율에서 빼고, 나머지를 모두 완료했으면 완벽한 날이다", () => {
+    const rs = NoteMonthSummarizer.summarize([
+      note("2025-02-01", "accomplished", "skipped"),
+      note("2025-02-02", "accomplished", "un-checked", "skipped"),
+    ], feb, at("2025-02-20"));
+    expect(rs.totalTasks).toBe(3);
+    expect(rs.accomplishedTasks).toBe(2);
+    expect(rs.perfectDays).toBe(1);
+  });
+
+  it("모두 건너뛴 날은 기록한 날이지만 완벽한 날은 아니다", () => {
+    const rs = NoteMonthSummarizer.summarize([note("2025-02-01", "skipped", "skipped")], feb, at("2025-02-20"));
+    expect(rs.trackedDays).toBe(1);
+    expect(rs.perfectDays).toBe(0);
+    expect(rs.accomplishment).toBe(0);
+  });
+
   it("이웃한 달의 노트는 월 경계에서 정확히 제외한다", () => {
     const rs = NoteMonthSummarizer.summarize([
       note("2025-01-31", "accomplished"),
