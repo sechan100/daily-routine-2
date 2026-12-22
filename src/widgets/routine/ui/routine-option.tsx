@@ -117,6 +117,4 @@ export const useRoutineOptionModal = createModal(({ modal, routine: originalRout
 
     </Modal>
   )
-}, {
-  sidebarLayout: true,
 });

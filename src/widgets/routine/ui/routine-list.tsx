@@ -64,8 +64,6 @@ export const useRoutineListModal = createModal(({ modal }: { modal: ModalApi }) 
       <RoutineOptionModal />
     </Modal>
   );
-}, {
-  sidebarLayout: true,
 });
 
 

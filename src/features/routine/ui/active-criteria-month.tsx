@@ -11,7 +11,7 @@ import ReactDOM from "react-dom";
 // TODO: BaseCalendar를 사용해서 리팩터링하기
 
 // px
-const tileRadius = 20;
+const tileRadius = 18;
 
 
 const calendarCss = css({
@@ -28,7 +28,7 @@ const calendarCss = css({
 
   // 날짜 타일 flex
   ".react-calendar__month-view__days": {
-    gap: "0.5em 0",
+    gap: "4px 0",
 
     "abbr": {
       display: "none",
@@ -140,8 +140,8 @@ const CalendarTile = ({ date, active }: CalendarTileProps) => {
           display: "flex",
           width: `${tileRadius * 2}px`,
           height: `${tileRadius * 2}px`,
-          border: "1px solid var(--color-base-50)",
           borderRadius: "50%",
+          backgroundColor: "var(--background-modifier-hover)",
           justifyContent: "center",
           alignItems: "center",
         }, 

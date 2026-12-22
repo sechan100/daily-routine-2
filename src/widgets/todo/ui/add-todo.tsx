@@ -75,7 +75,4 @@ export const useAddTodoModal = createModal(({ modal }: { modal: ModalApi}) => {
       />
     </Modal>
   );
-}, {
-  // 입력 항목이 적어 화면을 덮는 큰 모달 대신 작은 모달로 띄운다.
-  sidebarLayout: false,
 })

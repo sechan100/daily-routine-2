@@ -13,10 +13,6 @@ export interface ModalFC<P> extends React.FC {
   open: OpenModal<OmitModalProps<P>>;
 }
 
-type ModalCreateOptions = {
-  sidebarLayout?: boolean;
-};
-
 interface ModalStore<P> {
   modal: Modal | null;
   props: P | null;
@@ -35,7 +31,7 @@ export interface ModalApi {
 export type UseModal<P> = () => ModalFC<P>;
 
 
-export const createModal = <P,>(ContentComponent: React.FC<P>, options: ModalCreateOptions): UseModal<P> => () => {
+export const createModal = <P,>(ContentComponent: React.FC<P>): UseModal<P> => () => {
   const modalStore = useRef(create<ModalStore<P>>((set) => ({
     modal: null,
     props: null,
@@ -53,8 +49,6 @@ export const createModal = <P,>(ContentComponent: React.FC<P>, options: ModalCre
     if(modalStore.current.getState().modal) return;
     
     const modal = new Modal(plugin().app);
-    // sidebar layout
-    if(options?.sidebarLayout) modal.modalEl.addClass("mod-sidebar-layout");
     // 기본값은 flex
     modal.contentEl.setCssStyles({
       display: "block",

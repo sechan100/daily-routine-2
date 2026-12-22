@@ -8,8 +8,8 @@ import { allShortWeekdayLabels, pickWeekdayStyle, WeekdayLabelStyle } from "@sha
 
 
 // 요일 단추 하나의 지름(px)과 글꼴 크기(부모 글꼴 크기의 배수)
-const BUTTON_SIZE = 47;
-const BUTTON_FONT_EM = 0.7;
+const BUTTON_SIZE = 38;
+const BUTTON_FONT_EM = 0.75;
 
 /**
  * 단추 너비는 고정이라, 짧은 요일 이름이 긴 언어(아랍어 등)는 이름이 단추를 넘친다. 이름이 안 들어가면 한 글자 이름으로 바꾼다.
@@ -59,7 +59,7 @@ export const WeekOption = ({ className, daysOfWeek, setProperties }: WeekOptionP
         justifyContent: "end",
         alignItems: "center",
         width: "100%",
-        gap: "1em",
+        gap: 8,
         ".is-phone &": {
           justifyContent: "space-between",
           gap: 0,
@@ -75,8 +75,12 @@ export const WeekOption = ({ className, daysOfWeek, setProperties }: WeekOptionP
               fontSize: `${BUTTON_FONT_EM}em`,
               width: `${BUTTON_SIZE}px`,
               height: `${BUTTON_SIZE}px`,
-              border: "1px solid var(--color-base-50)",
+              padding: 0,
               borderRadius: "50%",
+              // Obsidian이 단추 모서리를 각진 곡선으로 바꾸므로 원으로 되돌린다.
+              cornerShape: "round",
+              boxShadow: "none",
+              backgroundColor: "var(--background-modifier-hover)",
               justifyContent: "center",
               alignItems: "center",
             }}

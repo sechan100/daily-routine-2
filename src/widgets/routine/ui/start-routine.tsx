@@ -115,6 +115,4 @@ export const useStartRoutineModal = createModal(({ modal }: StartRoutineModalPro
       />
     </Modal>
   )
-}, {
-  sidebarLayout: true,
 });
