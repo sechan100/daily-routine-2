@@ -1,6 +1,6 @@
 {
   "name": "daily-routine-obsidian-plugin",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Daily Routine — a habit tracker and routine planner plugin for Obsidian",
   "main": "main.js",
   "scripts": {

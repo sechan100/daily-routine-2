@@ -1,7 +1,7 @@
 {
 	"id": "daily-routine",
 	"name": "Daily Routine",
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"minAppVersion": "1.8.7",
 	"description": "Build daily habits with a habit tracker and daily routine checklist. Schedule recurring tasks by weekday, date, or interval, manage todos, and follow streaks with calendar and achievement views.",
 	"author": "sechan100",
