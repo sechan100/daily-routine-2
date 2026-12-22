@@ -16,6 +16,8 @@ jobs:
       - name: Download release assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # 저장소를 checkout하지 않으므로 gh에 저장소를 직접 알려준다. 없으면 "not a git repository"로 실패한다.
+          GH_REPO: ${{ github.repository }}
           TAG: ${{ github.event.release.tag_name }}
         run: gh release download "$TAG" --pattern main.js --pattern manifest.json --pattern styles.css
 
