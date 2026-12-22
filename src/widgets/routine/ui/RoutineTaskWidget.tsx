@@ -1,10 +1,10 @@
-import { NoteEntity, RoutineTask, TaskEntity, TaskGroup } from "@entities/note";
+import { NoteEntity, RoutineTask, TaskEntity, TaskGroup, TaskState } from "@entities/note";
 import { BaseTaskFeature } from "@features/task-el";
 import React, { useCallback } from "react";
 import { useRoutineOptionModal } from "./routine-option";
+import { useRoutineActions } from "../use-routine-actions";
 import { routineRepository } from "@entities/routine";
 import { Menu, Notice } from "obsidian";
-import { useRoutineMutationMerge } from "@features/merge-note";
 import { doConfirm } from "@shared/components/modal/confirm-modal";
 import { changeTaskState } from "@features/task-el/model/change-task-state";
 import { updateNote } from "@features/task-el/model/update-note";
@@ -18,7 +18,7 @@ interface RoutineTaskProps {
 }
 export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps) => {
   const RoutineOptionModal = useRoutineOptionModal();
-  const { mergeNotes } = useRoutineMutationMerge();
+  const { deleteRoutine, setRoutineEnabled } = useRoutineActions();
   const noteStore = useRoutineNote();
   const { note } = noteStore;
 
@@ -45,25 +45,15 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
   }, [note, noteStore, task.name])
 
 
-  const deleteRoutine = useCallback(async () => {
-    const deleteConfirm = await doConfirm({
-      title: t("tasks.routine.deleteTitle"),
-      confirmText: t("common.delete"),
-      description: t("tasks.routine.deleteConfirm", { name: task.name }),
-      confirmBtnVariant: "destructive"
-    })
-    if(!deleteConfirm) return;
-
+  const checkAs = useCallback(async (state: TaskState) => {
     try {
-      await routineRepository.delete(task.name);
+      const newNote = await changeTaskState(note, task.name, state);
+      noteStore.setNote(newNote);
     } catch(e) {
-      console.error("Failed to delete routine.", e);
-      new Notice(t("tasks.routine.deleteFailed", { name: task.name }));
-      return;
+      console.error(`Failed to check task as ${state}.`, e);
+      new Notice(t("tasks.task.updateFailed", { name: task.name }));
     }
-    void mergeNotes();
-    new Notice(t("tasks.routine.deleted", { name: task.name }));
-  }, [mergeNotes, task.name])
+  }, [note, noteStore, task.name])
 
 
   const onOptionMenu = useCallback(async (m: Menu) => {
@@ -96,15 +86,13 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
     task.state !== "failed" && m.addItem(i => {
       i.setTitle(t("tasks.menu.checkAsFailed"));
       i.setIcon("cross");
-      i.onClick(async () => {
-        try {
-          const newNote = await changeTaskState(note, task.name, "failed");
-          noteStore.setNote(newNote);
-        } catch(e) {
-          console.error("Failed to check task as failed.", e);
-          new Notice(t("tasks.task.updateFailed", { name: task.name }));
-        }
-      });
+      i.onClick(() => checkAs("failed"));
+    })
+
+    task.state !== "skipped" && m.addItem(i => {
+      i.setTitle(t("tasks.menu.skip"));
+      i.setIcon("skip-forward");
+      i.onClick(() => checkAs("skipped"));
     })
 
     m.addItem(i => {
@@ -114,11 +102,18 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
     })
 
     isRoutineExist && m.addItem(i => {
+      const { enabled } = routine.properties;
+      i.setTitle(t(enabled ? "tasks.menu.pauseRoutine" : "tasks.menu.resumeRoutine"));
+      i.setIcon(enabled ? "pause" : "play");
+      i.onClick(() => setRoutineEnabled(task.name, !enabled));
+    })
+
+    isRoutineExist && m.addItem(i => {
       i.setTitle(t("common.delete"));
       i.setIcon("trash");
-      i.onClick(deleteRoutine);
+      i.onClick(() => deleteRoutine(task.name));
     })
-  }, [RoutineOptionModal, deleteRoutine, note, noteStore, removeRoutineFromNoteOnly, task.name, task.state])
+  }, [RoutineOptionModal, checkAs, deleteRoutine, removeRoutineFromNoteOnly, setRoutineEnabled, task.name, task.state])
   
 
   return (
