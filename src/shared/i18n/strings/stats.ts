@@ -7,6 +7,7 @@ export const statsStrings = defineStrings({
     // 달성 탭 하위 탭
     "stats.achievement.noteTab": "Note",
     "stats.achievement.routineTab": "Routine",
+    "stats.achievement.overviewTab": "Overview",
 
     // 노트 달성 요약
     "stats.note.done": "Done",
@@ -26,6 +27,9 @@ export const statsStrings = defineStrings({
     "stats.routine.select": "Select routine",
     "stats.routine.noneFound": "No routines found",
 
+    // 모든 루틴의 최근 기록
+    "stats.overview.summary": "{name}: done {done} of {scheduled} scheduled days in the last {weeks} weeks",
+
     // 캘린더 타일
     "stats.calendar.more": "+{count}",
     // 가려지는 개수는 항상 2 이상이라 복수형만 둔다.
@@ -43,6 +47,7 @@ export const statsStrings = defineStrings({
   ko: {
     "stats.achievement.noteTab": "노트",
     "stats.achievement.routineTab": "루틴",
+    "stats.achievement.overviewTab": "모아보기",
 
     "stats.note.done": "완료",
     "stats.note.doneHint": "오늘까지 노트가 있는 날의 전체 항목 중 완료한 항목의 비율. 건너뛴 항목은 세지 않습니다",
@@ -59,6 +64,8 @@ export const statsStrings = defineStrings({
     "stats.routine.bestHint": "최근 365일 중 가장 긴 연속 기록",
     "stats.routine.select": "루틴 선택",
     "stats.routine.noneFound": "루틴이 없습니다",
+
+    "stats.overview.summary": "{name}: 최근 {weeks}주 동안 예정된 {scheduled}일 중 {done}일 완료",
 
     "stats.calendar.more": "+{count}",
     "stats.calendar.moreTasks": "항목 {count}개 더",

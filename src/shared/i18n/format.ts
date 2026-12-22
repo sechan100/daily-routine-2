@@ -55,6 +55,11 @@ export const formatMonthYear = (month: Month): string => {
   return dateFormatter({ year: "numeric", month: "long" }).format(month.startDay.getJsDate());
 }
 
+/** 짧은 달 이름. en "Oct", ko "10월" */
+export const formatMonthShort = (month: Month): string => {
+  return dateFormatter({ month: "short" }).format(month.startDay.getJsDate());
+}
+
 /** 그 달의 날짜 숫자만. 아랍어 등은 그 언어의 숫자로 쓴다. (ko "23일", ja "23日"처럼 붙는 접미사는 뺀다) */
 export const formatDayOfMonth = (day: Day): string => {
   const parts = dateFormatter({ day: "numeric" }).formatToParts(day.getJsDate());
