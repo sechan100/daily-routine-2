@@ -1,7 +1,7 @@
 import DailyRoutinePlugin from "src/main";
 import { App, PluginSettingTab, Setting } from "obsidian";
 import { t } from "@shared/i18n";
-import { FileSuggest } from "@shared/suggesters/FileSuggester";
+import { FolderSuggest } from "@shared/suggesters/FolderSuggester";
 import { useLeaf } from "@shared/view/use-leaf";
 import { toFolderPathSetting } from "./folder-path";
 import { DailyRoutinePluginSettings, toWeekStart, WeekStart } from "./settings";
@@ -35,7 +35,7 @@ export class DailyRoutineSettingTab extends PluginSettingTab {
     .setName(t("shell.settings.folderPath.name"))
     .setDesc(t("shell.settings.folderPath.desc"))
     .addText(textComponent => {
-      new FileSuggest(textComponent, "folder")
+      new FolderSuggest(textComponent)
       .setPlaceholder("Daily_routine")
       .setDefaultValue(this.plugin.settings.dailyRoutineFolderPath??"")
       .onChange((value) => {
