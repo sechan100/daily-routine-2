@@ -6,8 +6,9 @@
 
 ## Key Features
 
-- **Routines** — recurring tasks scheduled by weekday, day of month, or every N days
-- **Todos** — one-time tasks for a specific date
+- **Routines** — recurring tasks scheduled by weekday, day of month, or every N days, weeks, months, or years
+- **Skip and pause** — skip a routine for a day without breaking its streak, or pause it until you are ready to resume
+- **Todos** — one-time tasks for a specific date; bring the ones you left unfinished to today in one step
 - **Groups** — organize routines into collapsible groups
 - **Tags** — attach tags to a routine; they are appended to its task line in the daily note, so they work with tag queries, Dataview, and other task plugins
 - **Calendar** — see scheduled tasks at a glance, month by month, with completed tasks struck through
@@ -34,13 +35,21 @@ A routine is a recurring task. Three schedule types are supported:
 
 - **Week** — pick the weekdays it repeats on (e.g. every Mon/Wed/Fri)
 - **Month** — pick days of the month (e.g. the 1st and the 15th; `Last day` is supported)
-- **Interval** — repeat every N days from a start date (e.g. every 3 days, or every 90 days for low-frequency chores)
+- **Interval** — repeat every N days, weeks, months, or years from a start date (e.g. every 3 days, every 3 months, or every March 1st)
 
 Each routine is stored as a Markdown file with its schedule in the frontmatter, so you can inspect or edit it by hand. Routines can also carry **tags**, which are appended to the generated task line (`- [ ] [[Workout]] #health`) for use with other plugins and queries.
+
+**Skipping a day** — choose **Skip this time** from a routine's menu on days it doesn't apply (sick, traveling, gym closed). A skipped task is saved as `- [-]`, is left out of your completion rate, and neither breaks nor extends the streak.
+
+**Pausing a routine** — choose **Pause routine** to stop it from appearing in new notes. Its history stays, and you can resume it at any time.
+
+**All routines** — open **All routines** from the note's menu or the command palette to see every routine with its schedule and next due date, including paused ones and those not due today. Edit, pause, resume, or delete them from there.
 
 ### Todo
 
 Todos are ordinary one-time tasks tied to a date. Reschedule them to tomorrow or any other day from the task menu (right-click a task on desktop) when plans change.
+
+Left something unchecked? **Bring unfinished todos to today** (in the note's menu and the command palette) moves unchecked todos from the last 30 days into today's note, along with the indented lines under them. Turn on the setting below to do this automatically each day. If you sync several devices, let the sync finish before opening the note, or a todo you already finished elsewhere may be moved again.
 
 ### Calendar
 
@@ -66,6 +75,7 @@ Track your overall completion rate and per-routine consistency over time. Each m
 - **Daily routine folder path** — where routine files and daily notes are stored
 - **Start of week** — Monday-, Sunday-, or Saturday-first weeks, independent of your Obsidian language
 - **Do confirmation when unchecking task** — ask before unchecking a completed task
+- **Bring unfinished todos to today automatically** — move todos you left unchecked in the last 30 days when you first open today's note (off by default)
 - **Show new routines on calendar** — the **Show on calendar** value a new routine starts with
 - **Show new todos on calendar** — the **Show on calendar** value a new todo starts with
 
