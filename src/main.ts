@@ -72,6 +72,11 @@ export default class DailyRoutinePlugin extends Plugin {
 		this.settings = migrateSettings(await this.loadData());
 	}
 
+  // 동기화로 설정 파일이 바뀌면 다시 읽는다. 그러지 않으면 다음에 저장할 때 다른 기기에서 바꾼 설정을 옛 값으로 덮어쓴다.
+  async onExternalSettingsChange() {
+    await this.loadSettings();
+  }
+
   async saveSettings() {
     await this.saveData(this.settings);
   }
