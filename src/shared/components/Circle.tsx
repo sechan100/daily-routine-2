@@ -17,7 +17,7 @@ export const Circle = ({
   percentage: propsPercentage, 
   transition = true,
   width,
-  strokeWidth = 25,
+  strokeWidth = 14,
   className,
   rotate,
   fill,
@@ -60,7 +60,7 @@ export const Circle = ({
         strokeDasharray={circ}
         strokeWidth={strokeWidth}
         strokeDashoffset={strokePct}
-        strokeLinecap="butt"
+        strokeLinecap="round"
         fill={fill ?? "transparent"}
       />
     </svg>

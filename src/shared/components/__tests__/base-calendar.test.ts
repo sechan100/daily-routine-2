@@ -15,10 +15,6 @@ jest.mock("@app/settings/setting-provider", () => ({
   },
 }));
 
-jest.mock("@shared/view/use-leaf", () => ({
-  useLeaf: () => ({ leafBgColor: "white" }),
-}));
-
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 

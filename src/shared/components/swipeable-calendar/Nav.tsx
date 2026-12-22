@@ -1,8 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
+import { Icon } from "@shared/components/Icon";
 import { formatMonthYear, getDateLocale, t } from "@shared/i18n";
 import { Month } from "@shared/period/month";
-import { useLeaf } from "@shared/view/use-leaf";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import { OnArgs, View } from "react-calendar/dist/cjs/shared/types";
@@ -20,7 +20,6 @@ export const CalendarNavigation = ({
   setMonth,
   className,
 }: CalendarNavigationProps) => {
-  const { leafBgColor } = useLeaf();
   const calendarRef = useRef(null);
 
   useEffect(() => {
@@ -44,8 +43,30 @@ export const CalendarNavigation = ({
     // 네비게이션
     '.react-calendar__navigation': {
       display: 'flex',
-      'button:disabled': {
-        backgroundColor: 'var(--background-modifier-hover)',
+      alignItems: 'center',
+      height: 'var(--input-height)',
+      button: {
+        height: 28,
+        minWidth: 28,
+        padding: '0 6px',
+        borderRadius: 'var(--radius-s)',
+        boxShadow: 'none',
+        backgroundColor: 'transparent',
+        color: 'var(--text-muted)',
+        "@media (hover: hover)": {
+          "&:hover": {
+            backgroundColor: 'var(--background-modifier-hover)',
+          },
+        },
+      },
+      // 연도 이동은 덜 쓰므로 월 이동보다 흐리게 둔다.
+      '.react-calendar__navigation__prev2-button, .react-calendar__navigation__next2-button': {
+        color: 'var(--text-faint)',
+      },
+      '.react-calendar__navigation__label': {
+        color: 'var(--text-normal)',
+        fontSize: 'var(--font-ui-medium)',
+        fontWeight: 'var(--font-semibold)',
       },
     },
 
@@ -83,7 +104,7 @@ export const CalendarNavigation = ({
             display: "block",
             borderRadius: "0",
             borderBottom: "0.5px solid var(--background-modifier-border)",
-            backgroundColor: leafBgColor,
+            backgroundColor: "var(--background-primary)",
             fontSize: "1em",
             padding: "10px 0",
             overflow: "visible !important",
@@ -110,7 +131,7 @@ export const CalendarNavigation = ({
     ".react-calendar__month-view": {
       display: 'none',
     },
-  }), [leafBgColor]);
+  }), []);
 
   
   return (
@@ -120,6 +141,10 @@ export const CalendarNavigation = ({
         // 지정하지 않으면 OS 언어를 따르므로 Obsidian 언어로 고정한다. 양력으로 표기하는 로케일이다.
         locale={getDateLocale()}
         formatMonthYear={(_locale, date) => formatMonthYear(Month.fromJsDate(date))}
+        prevLabel={<Icon icon="chevron-left" />}
+        nextLabel={<Icon icon="chevron-right" />}
+        prev2Label={<Icon icon="chevrons-left" />}
+        next2Label={<Icon icon="chevrons-right" />}
         prevAriaLabel={isMonthView ? t("stats.nav.previousMonth") : undefined}
         nextAriaLabel={isMonthView ? t("stats.nav.nextMonth") : undefined}
         prev2AriaLabel={isMonthView ? t("stats.nav.previousYear") : undefined}

@@ -4,7 +4,7 @@ import { calendarSkeletonCss } from "./BaseCalendar";
 
 
 // 요약 행 높이(px). 아래 달력의 행 높이를 계산할 때 빼야 하므로 고정한다.
-export const STAT_CHIPS_HEIGHT = 48;
+export const STAT_CHIPS_HEIGHT = 60;
 
 export type Stat = {
   label: string;
@@ -31,20 +31,20 @@ const chipCss = css({
   flexDirection: "column",
   alignItems: "center",
   justifyContent: "center",
+  gap: 2,
   padding: "0 4px",
-  border: "1px solid var(--background-modifier-border)",
-  borderRadius: "var(--radius-s)",
 });
 
 const valueCss = css({
-  fontSize: "var(--font-ui-small)",
+  fontSize: "var(--font-ui-large)",
   fontWeight: "var(--font-semibold)",
+  letterSpacing: "-0.01em",
   color: "var(--text-normal)",
   fontVariantNumeric: "tabular-nums",
 });
 
 const labelCss = css({
-  fontSize: "var(--font-ui-smaller)",
+  fontSize: 11,
   color: "var(--text-muted)",
 });
 
@@ -71,7 +71,7 @@ export const StatChips = ({ stats, loading = false, className }: StatChipsProps)
           <span css={[
             ellipsisCss,
             valueCss,
-            stat.accent && { color: "var(--text-accent)" },
+            stat.accent && { color: "var(--interactive-accent)" },
             loading && calendarSkeletonCss,
           ]}>
             {loading ? "–" : stat.value}

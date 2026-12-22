@@ -3,18 +3,13 @@ import { css, CSSObject, keyframes } from '@emotion/react';
 import { DR_SETTING } from "@app/settings/setting-provider";
 import { Day } from "@shared/period/day";
 import { Month } from "@shared/period/month";
-import { useLeaf } from "@shared/view/use-leaf";
 import { formatDayOfWeek, getDateLocale } from "@shared/i18n";
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Calendar from "react-calendar";
 import { OnArgs, TileArgs } from "react-calendar/dist/cjs/shared/types";
-import { getCustomAccentHSL } from "./obsidian-accent-color";
 import { CALENDAR_TYPE_BY_WEEK_START, CALENDAR_WEEKDAYS_HEIGHT } from "./swipeable-calendar/calendar-grid";
 import { allShortWeekdayLabels, pickWeekdayStyle, WeekdayLabelStyle } from "./swipeable-calendar/weekday-labels";
 
-
-// 오늘 날짜 강조용 옅은 accent 배경. 테마의 accent 색을 따라간다.
-export const TODAY_SOFT_BG = getCustomAccentHSL({ a: 0.18 });
 
 const skeletonPulse = keyframes({
   "0%, 100%": { opacity: 1 },
@@ -146,7 +141,6 @@ const useBaseCalendarStyles = ({
   tile: tileStyle = {},
   neighboringMonthTile: neighboringMonthTileStyle = {},
 }: CalendarStyleOptions, rowHeight?: number) => {
-  const { leafBgColor } = useLeaf();
   const calendarStyles = useMemo(() => css({
     // 네비게이션
     '.react-calendar__navigation': {
@@ -162,8 +156,8 @@ const useBaseCalendarStyles = ({
       height: CALENDAR_WEEKDAYS_HEIGHT,
       alignItems: 'center',
       textAlign: 'center',
-      color: 'var(--text-muted)',
-      fontSize: 'var(--font-ui-smaller)',
+      color: 'var(--text-faint)',
+      fontSize: 11,
       ...weekdaysStyle,
   
       // 개별 요일 글자 컨테이너
@@ -218,18 +212,10 @@ const useBaseCalendarStyles = ({
   
     // 이웃한 달의 날짜
     '.react-calendar__month-view__days__day--neighboringMonth': {
-      position: 'relative',
-      '&::after': {
-        content: "''",
-        position: 'absolute',
-        inset: 0,
-        backgroundColor: leafBgColor,
-        opacity: 0.8,
-        zIndex: 100,
-      },
+      opacity: 0.3,
       ...neighboringMonthTileStyle,
     }
-  }), [leafBgColor, navStyle, neighboringMonthTileStyle, rowHeight, tileContainerStyle, tileStyle, weekdayEachStyle, weekdaysStyle]);
+  }), [navStyle, neighboringMonthTileStyle, rowHeight, tileContainerStyle, tileStyle, weekdayEachStyle, weekdaysStyle]);
 
   return calendarStyles;
 }

@@ -1,8 +1,9 @@
 /** @jsxImportSource @emotion/react */
-import { css, keyframes } from "@emotion/react";
+import { keyframes } from "@emotion/react";
 import TabNavItem from '@mui/material/Tab';
 import TabNav, { TabsActions } from '@mui/material/Tabs';
 import { Icon } from "@shared/components/Icon";
+import { pillTabCss, pillTabsCss } from "@shared/components/pill-tabs-style";
 import { t } from "@shared/i18n";
 import { Day } from "@shared/period/day";
 import { Month } from "@shared/period/month";
@@ -21,21 +22,7 @@ export const num_tabsBottomGap = 25;
 export const tabsHeight = `${num_tabsHeight}px`;
 export const tabsBottomGap = `${num_tabsBottomGap}px`;
 // 이 폭보다 좁으면 세 탭의 이름이 한 줄에 들어가지 않는다.
-const COMPACT_TABS_MAX_WIDTH = 360;
-
-const tabCss = css({
-  boxShadow: "none !important",
-  backgroundColor: "transparent !important",
-  minHeight: "0 !important",
-  height: tabsHeight,
-  fontSize: "0.7em",
-  // 키보드 focus는 MUI의 focus ripple 대신 얇은 테두리로 표시한다.
-  "&.Mui-focusVisible": {
-    outline: "2px solid var(--background-modifier-border-focus)",
-    outlineOffset: "-4px",
-    borderRadius: "var(--radius-m)",
-  },
-})
+const COMPACT_TABS_MAX_WIDTH = 320;
 
 const fadeIn = keyframes({
   from: { opacity: 0 },
@@ -44,7 +31,7 @@ const fadeIn = keyframes({
 
 export const DailyRoutineView = () => {
   const { tab, route } = useTabRoute();
-  const { view, leafBgColor } = useLeaf();
+  const { view } = useLeaf();
   const tabsActionRef = useRef<TabsActions>(null);
   // 좁은 사이드바에서는 탭 이름이 잘리므로 아이콘만 보여준다. (이름은 aria-label 툴팁으로 남는다)
   const [compactTabs, setCompactTabs] = useState(false);
@@ -87,6 +74,7 @@ export const DailyRoutineView = () => {
         className="dr-tab"
         css={{
           height: `calc(100% - ${tabsHeight} - ${tabsBottomGap})`,
+          overflow: "hidden",
           animation: `${fadeIn} 150ms ease-out`,
           "@media (prefers-reduced-motion: reduce)": {
             animation: "none",
@@ -103,17 +91,19 @@ export const DailyRoutineView = () => {
         className="dr-tabs"
         scrollButtons={false}
         centered
-        sx={{ borderTop: 1, borderColor: 'divider' }}
         onChange={onTabChange}
-        css={{
-          zIndex: 1000,
-          backgroundColor: leafBgColor,
+        css={[pillTabsCss, {
           position: "fixed",
-          minHeight: 0,
+          boxSizing: "border-box",
+          height: tabsHeight,
           width: "100%",
           left: "0",
           bottom: tabsBottomGap,
-        }}
+          borderTop: "1px solid var(--background-modifier-border)",
+          "& .MuiTabs-scroller": {
+            height: "100%",
+          },
+        }]}
       >
         <TabNavItem
           label={compactTabs ? undefined : t("shell.tab.note")}
@@ -122,7 +112,7 @@ export const DailyRoutineView = () => {
           icon={<Icon icon="notebook-pen" />}
           iconPosition="start"
           disableFocusRipple
-          css={tabCss}
+          css={pillTabCss}
         />
         <TabNavItem
           label={compactTabs ? undefined : t("shell.tab.calendar")}
@@ -131,7 +121,7 @@ export const DailyRoutineView = () => {
           icon={<Icon icon="calendar-check-2" />}
           iconPosition="start"
           disableFocusRipple
-          css={tabCss}
+          css={pillTabCss}
         />
         <TabNavItem
           label={compactTabs ? undefined : t("shell.tab.achievement")}
@@ -140,18 +130,9 @@ export const DailyRoutineView = () => {
           icon={<Icon icon="book-check" />}
           iconPosition="start"
           disableFocusRipple
-          css={tabCss}
+          css={pillTabCss}
         />
       </TabNav>
-      <div css={{
-        display: "block",
-        position: "fixed",
-        width: "100%",
-        height: tabsBottomGap,
-        backgroundColor: leafBgColor,
-        bottom: 0,
-        zIndex: 1000,
-      }} />
     </MUIThemeProvider>
   );
 }

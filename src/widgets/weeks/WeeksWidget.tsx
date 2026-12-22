@@ -3,7 +3,6 @@ import { useRoutineNote } from "@features/note";
 import { VirtualSwiper } from "@shared/components/VirtualSwiper";
 import { Day } from "@shared/period/day";
 import { Week } from "@shared/period/week";
-import { useLeaf } from "@shared/view/use-leaf";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StoreApi } from "zustand";
 import { DayNodeComponent } from "./DayNodeComponent";
@@ -14,7 +13,7 @@ import { NoteEntity } from "@entities/note";
 
 
 // 주간 바의 높이. 주 데이터를 불러오기 전에도 같은 높이를 차지해서 아래 내용이 밀리지 않게 한다.
-export const WEEKS_WIDGET_HEIGHT = "5em";
+export const WEEKS_WIDGET_HEIGHT = "70px";
 
 const replaceActiveDay = (store: StoreApi<DayNode>, data: DayNode) => store.setState(data);
 
@@ -38,7 +37,6 @@ export const WeeksWidget = ({ className, recenterSignal = 0 }: WeeksProps) => {
     performance: currentNotePerformance
   }), [activeDay, currentNotePerformance]);
   const [ weeks, setWeeks ] = useState<WeekNode[]>([]);
-  const { leafBgColor } = useLeaf();
 
   // 지금 화면에 보이는 주의 시작일. 사용자가 swipe하면 바뀐다.
   const shownWeekKeyRef = useRef<string | null>(null);
@@ -108,13 +106,11 @@ export const WeeksWidget = ({ className, recenterSignal = 0 }: WeeksProps) => {
               height: WEEKS_WIDGET_HEIGHT,
               maxWidth: "470px",
               margin: "0 auto",
-              padding: "0 4px",
-              gap: "2px",
+              padding: "0 6px",
               boxSizing: "border-box",
               justifyContent: "center",
               alignItems: "stretch",
               flexWrap: "nowrap",
-              backgroundColor: leafBgColor,
             }}>
               {week.days.map((dayNode, idx) => (
                 <DayNodeComponent

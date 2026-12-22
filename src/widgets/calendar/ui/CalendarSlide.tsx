@@ -11,9 +11,7 @@ import { useToday } from "@shared/today/use-today";
 import { TILE_LAYOUT, useTileHeightInfo } from "./tile-height-info-context";
 
 
-const BORDER = "1px solid var(--background-modifier-border)";
-
-// 칸 사이 선이 겹쳐 두꺼워지지 않도록 끝쪽(오른쪽)·아래 선만 긋고, 바깥 위쪽 선은 컨테이너가 맡는다.
+// 주 사이에만 선을 긋는다. 각 칸이 아래 선을, 컨테이너가 바깥 위쪽 선을 맡는다.
 const STYLE_OPTIONS: CalendarStyleOptions = {
   tileContainer: {
     gap: "0",
@@ -22,10 +20,6 @@ const STYLE_OPTIONS: CalendarStyleOptions = {
   tile: {
     border: 0,
     borderBottom: `${TILE_LAYOUT.borderBottom}px solid var(--background-modifier-border)`,
-    borderInlineEnd: BORDER,
-    "&:nth-of-type(7n)": {
-      borderInlineEnd: 0,
-    },
   },
 };
 

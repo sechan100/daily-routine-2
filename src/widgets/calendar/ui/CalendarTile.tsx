@@ -5,7 +5,8 @@ import { Day, DayOfWeek } from "@shared/period/day";
 import { Tile } from "../model/types";
 import { Task, TaskState } from "@entities/note";
 import { css } from "@emotion/react";
-import { calendarSkeletonCss, TODAY_SOFT_BG } from "@shared/components/BaseCalendar";
+import { accentTint } from "@shared/components/accent-tint";
+import { calendarSkeletonCss } from "@shared/components/BaseCalendar";
 import { TileHeightInfo, TILE_LAYOUT } from "./tile-height-info-context";
 
 
@@ -37,9 +38,9 @@ const DateBadge = ({ day, isToday }: { day: Day, isToday: boolean }) => {
         fontSize: "var(--font-ui-smaller)",
         color: isWeekend ? "var(--text-muted)" : "var(--text-normal)",
       }, isToday && {
-        backgroundColor: TODAY_SOFT_BG,
-        color: "var(--text-accent)",
-        fontWeight: "var(--font-bold)",
+        backgroundColor: "var(--interactive-accent)",
+        color: "var(--text-on-accent)",
+        fontWeight: "var(--font-semibold)",
       }]}>
         {formatNumber(day.date)}
       </span>
@@ -51,35 +52,34 @@ const DateBadge = ({ day, isToday }: { day: Day, isToday: boolean }) => {
 const chipBaseCss = css({
   boxSizing: "border-box",
   height: TILE_LAYOUT.chipHeight,
-  padding: "1px 3px",
-  borderRadius: 3,
+  padding: "1px 4px",
+  borderRadius: 4,
   fontSize: 10,
   lineHeight: `${TILE_LAYOUT.chipHeight - 2}px`,
   textAlign: "start",
   overflow: "hidden",
   textOverflow: "ellipsis",
   whiteSpace: "nowrap",
-  backgroundColor: "var(--background-modifier-hover)",
-  // 이름이 오른쪽에서 왼쪽으로 쓰는 언어면 강조선도 오른쪽에 붙는다. (칩의 dir=auto를 따른다)
-  borderInlineStart: "2px solid var(--interactive-accent)",
+  backgroundColor: accentTint(16),
   color: "var(--text-normal)",
 });
 
 // 노트가 있는 날은 task 상태를 칩에 반영한다. (노트가 없는 날의 루틴은 항상 un-checked)
 const chipStateCss: Record<TaskState, ReturnType<typeof css> | null> = {
   "un-checked": null,
+  // 끝난 항목은 색을 빼서, 아직 할 일만 눈에 들어오게 한다.
   "accomplished": css({
     color: "var(--text-faint)",
+    backgroundColor: "var(--background-modifier-hover)",
     textDecoration: "line-through",
-    borderInlineStartColor: "var(--text-faint)",
   }),
   "failed": css({
     color: "var(--text-muted)",
-    borderInlineStartColor: "var(--text-error)",
+    backgroundColor: "color-mix(in srgb, var(--text-error) 14%, transparent)",
   }),
   "skipped": css({
     color: "var(--text-faint)",
-    borderInlineStartColor: "var(--text-faint)",
+    backgroundColor: "transparent",
   }),
 };
 
@@ -149,7 +149,7 @@ const SkeletonChips = ({ limit }: { limit: number }) => {
         <div key={width} css={{
           width,
           height: TILE_LAYOUT.chipHeight,
-          borderRadius: 3,
+          borderRadius: 4,
           backgroundColor: "var(--background-modifier-hover)",
         }} />
       ))}

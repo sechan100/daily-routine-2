@@ -1,7 +1,6 @@
 /** @jsxImportSource @emotion/react */
 import { NoteEntity, NotePerformance, noteRepository } from "@entities/note";
-import { BaseCalendar, CalendarStyleOptions, calendarSkeletonCss, TODAY_SOFT_BG } from "@shared/components/BaseCalendar";
-import { Circle } from "@shared/components/Circle";
+import { BaseCalendar, CalendarStyleOptions, calendarSkeletonCss } from "@shared/components/BaseCalendar";
 import { StatChips, STAT_CHIPS_HEIGHT } from "@shared/components/StatChips";
 import { countCalendarWeeks, layoutCalendarRows } from "@shared/components/swipeable-calendar/calendar-grid";
 import { useSlideHeight } from "@shared/components/swipeable-calendar/SwipeableCalendar";
@@ -34,22 +33,26 @@ const STYLE_OPTIONS: CalendarStyleOptions = {
   },
 };
 
+// 이웃한 원끼리 붙지 않게 띄운다.
+const TILE_GAP = 4;
+
 const fillCss = {
   position: "absolute",
-  inset: 0,
-  width: "100%",
-  height: "100%",
+  inset: TILE_GAP / 2,
+  width: `calc(100% - ${TILE_GAP}px)`,
+  height: `calc(100% - ${TILE_GAP}px)`,
 } as const;
 
 
 type NoteTileProps = {
   day: Day;
   isToday: boolean;
+  isFuture: boolean;
   performance: NotePerformance;
   maxHeight: number;
   loading: boolean;
 }
-const NoteTile = ({ day, isToday, performance, maxHeight, loading }: NoteTileProps) => {
+const NoteTile = ({ day, isToday, isFuture, performance, maxHeight, loading }: NoteTileProps) => {
   return (
     <div css={[{
       position: "relative",
@@ -58,25 +61,13 @@ const NoteTile = ({ day, isToday, performance, maxHeight, loading }: NoteTilePro
       aspectRatio: "1 / 1",
       minHeight: 0,
       maxHeight,
-    }, isToday && {
-      "& text": {
-        fill: "var(--text-accent)",
-        fontWeight: "bold",
-      },
     }, loading && calendarSkeletonCss]}>
-      {isToday && (
-        <Circle
-          css={fillCss}
-          color="transparent"
-          percentage={0}
-          transition={false}
-          fill={TODAY_SOFT_BG}
-        />
-      )}
       <PerformanceCircle
         css={fillCss}
         performance={performance}
         text={formatNumber(day.date)}
+        today={isToday}
+        future={isFuture}
       />
     </div>
   )
@@ -121,6 +112,7 @@ export const CalendarSlide = ({ month }: CalendarSlideProps) => {
       <NoteTile
         day={day}
         isToday={day.isSameDay(today)}
+        isFuture={day.wholeDayDiff(today) > 0}
         performance={performances.get(day.format()) ?? NoteEntity.getEmptyNotePerformance()}
         maxHeight={layout.rowHeight}
         loading={loading}

@@ -10,17 +10,12 @@ interface UseDrLeafData {
 interface UseLeaf {
   leaf: WorkspaceLeaf;
   view: DailyRoutineObsidianView;
-  leafBgColor: string;
   refresh: () => void;
 }
 export const [UseLeafProvider, useLeaf] = createStoreContext<UseDrLeafData, UseLeaf>((data) => {
-  // CSS 변수 문자열을 그대로 사용하여 테마 변경을 실시간으로 따라가도록 한다.
-  const leafBgColor = "var(--background-primary)";
-
   return {
     leaf: data.leaf,
     view: data.leaf.view as DailyRoutineObsidianView,
-    leafBgColor,
     refresh: () => {
       data.setShow(false);
       window.setTimeout(() => data.setShow(true), 0);
