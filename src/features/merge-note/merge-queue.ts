@@ -1,4 +1,4 @@
-import { noteRepository, RoutineNote } from "@entities/note";
+import { isTodoTask, NoteEntity, noteRepository, RoutineNote } from "@entities/note";
 import { RoutineNoteCreator } from "@entities/routine-to-note/RoutineNoteCreator";
 import { Day } from "@shared/period/day";
 import { Notice } from "obsidian";
@@ -71,6 +71,17 @@ export const requestNotesMerge = (view: NoteView, manualNote?: RoutineNote): Pro
 }
 
 
+/**
+ * 직접 바꾼 노트(화면의 노트)를 저장하기 전에 파일에 새로 들어온 todo(지난 날에서 가져온 할 일 등)를 맨 앞에 더한다.
+ * todo는 루틴에서 다시 만들어지지 않으므로, 빠뜨리면 어디에도 남지 않는다.
+ */
+const withFileOnlyTodos = (arranged: RoutineNote, current: RoutineNote): RoutineNote => {
+  const known = new Set(NoteEntity.flatten(arranged).filter(isTodoTask).map(t => t.name));
+  const fileOnly = NoteEntity.flatten(current).filter(isTodoTask).filter(t => !known.has(t.name));
+  return fileOnly.length === 0 ? arranged : { ...arranged, children: [...fileOnly, ...arranged.children] };
+}
+
+
 const mergeAll = async ({ view, manualNotes }: MergeRequest): Promise<boolean> => {
   // 하나의 note 병합이 실패해도 나머지 note들의 병합은 계속 진행하고, 실패한 날짜들을 모아서 알린다.
   const failedDays: string[] = [];
@@ -99,7 +110,7 @@ const mergeAll = async ({ view, manualNotes }: MergeRequest): Promise<boolean> =
     for(const manual of manualNotes.values()){
       await write(manual.day, current => {
         // 기다리는 동안 파일에 저장된 체크 상태와 본문이 더 최신이다.
-        const arranged = new TaskDataNoteDep(current).restoreData(manual);
+        const arranged = withFileOnlyTodos(new TaskDataNoteDep(current).restoreData(manual), current);
         // 직접 바꾼 노트에도 그 사이 바뀐 루틴(방금 만든 루틴 등)을 반영한다. 루틴 순서는 루틴 파일에 저장되어 있고
         // todo는 원래 자리로 돌아가므로 사용자가 바꾼 배치는 그대로다. 과거 노트는 그때의 기록이므로 병합하지 않는다.
         const isPast = manual.day.wholeDayDiff(Day.today()) < 0;
