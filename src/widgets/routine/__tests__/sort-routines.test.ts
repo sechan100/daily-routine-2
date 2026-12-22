@@ -16,6 +16,7 @@ const routine = (name: string, order: number, group = "UNGROUPED"): Routine => (
     intervalStart: "2026-01-01",
     enabled: true,
     tags: [],
+    timesPerDay: 1,
   },
 });
 const group = (name: string, order: number): RoutineGroup => ({ routineElementType: "routine-group", name, properties: { order } });

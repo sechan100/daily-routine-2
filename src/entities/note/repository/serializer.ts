@@ -1,6 +1,7 @@
 import { switchTo } from "@shared/utils/switch-utils";
 import { isRoutineTask, isTask, isTaskGroup, isTodoTask, isUnfinishedTodo, NoteElement, RoutineNote, RoutineTask, Task, TaskGroup, TaskState, TodoTask } from "../domain/note.type";
 import { takeItemLines } from "../domain/item-lines";
+import { TaskProgressEntity } from "../domain/task-progress";
 import { Day } from "@shared/period/day";
 import { checkboxChars, TASKS_HEADING_REGEX, UNGROUPED_HEADING } from "./serialize-constants";
 
@@ -122,6 +123,8 @@ const parseTask = (line: string): Task | null => {
     ? metaData.tags.filter((t: unknown): t is string => typeof t === 'string')
     : [];
 
+  const progress = TaskProgressEntity.parse(state, metaData.goal, metaData.count);
+
   return {
     elementType: 'task',
     taskType: metaData.type,
@@ -129,6 +132,7 @@ const parseTask = (line: string): Task | null => {
     state,
     showOnCalendar: metaData.soc === 1,
     tags,
+    ...(progress ? { progress } : {}),
   }
 }
 
@@ -240,12 +244,13 @@ const sanitizeTags = (tags: string[]) => {
   return tags.map(t => t.replace(/[\s#%]/g, '')).filter(t => t !== '');
 }
 
-// 구버전 라인과의 byte 호환을 위해, tags가 비어있으면 메타데이터에 포함하지 않는다.
+// 구버전 라인과의 byte 호환을 위해, tags가 비어있거나 횟수를 세지 않는 task면 메타데이터에 포함하지 않는다.
 const serializeMeta = (task: Task, tags: string[]) => {
   const meta = {
     type: task.taskType,
     soc: Number(task.showOnCalendar),
-    ...(tags.length > 0 ? { tags } : {})
+    ...(tags.length > 0 ? { tags } : {}),
+    ...(task.progress ? { goal: task.progress.goal, count: task.progress.count } : {}),
   }
   return `%%${JSON.stringify(meta)}%%`;
 }

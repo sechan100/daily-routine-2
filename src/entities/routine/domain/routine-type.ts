@@ -26,6 +26,8 @@ export const isRoutine = (r: RoutineElement): r is Routine => {
 export const INTERVAL_UNITS = ["day", "week", "month", "year"] as const;
 export type IntervalUnit = typeof INTERVAL_UNITS[number];
 
+export const MAX_TIMES_PER_DAY = 99;
+
 export type RoutineProperties = {
   order: number;
   group: string;
@@ -40,6 +42,8 @@ export type RoutineProperties = {
   // false면 일시정지된 루틴이다. 노트에 만들어지지 않지만 설정과 지난 기록은 남는다.
   enabled: boolean;
   tags: string[];
+  // 하루에 하는 횟수. 1이면 한 번 체크해서 끝내는 보통 루틴이다.
+  timesPerDay: number;
 };
 
 export type RoutineGroup = RoutineElement & {

@@ -1,7 +1,7 @@
 /**
  * 루틴으로부터 다시 만들어지지 않지만 노트에 남아야 하는 요소들을, 원래 있던 자리에 최대한 가깝게 되돌려놓는다.
  * - todo: 사용자가 노트에 직접 추가한 task.
- * - 기록이 남은 루틴 task: 루틴이 삭제·비활성화되거나 일정이 바뀌어 더는 만들어지지 않지만, 이미 체크(또는 실패 처리)했거나 본문을 적어둔 task.
+ * - 기록이 남은 루틴 task: 루틴이 삭제·비활성화되거나 일정이 바뀌어 더는 만들어지지 않지만, 이미 체크(또는 실패 처리)했거나, 몇 번이라도 했거나, 본문을 적어둔 task.
  *   그날 한 일의 기록이므로 오늘과 과거 노트에서는 지우지 않는다. 미래 노트는 루틴을 따른다.
  * - 루틴 그룹이 아닌 그룹: 사용자가 직접 쓴 '## 메모' 같은 그룹이나 삭제된 그룹. 본문이 있거나 위의 task가 남아있을 때만 남기고, 비었으면 지운다.
  */
@@ -32,7 +32,7 @@ const extractSandwich = (el: Task | TaskGroup, parent: TaskParent): SandwichedEl
 }
 
 const hasBody = (el: Task | TaskGroup) => (el.body?.length ?? 0) > 0;
-const hasRecord = (task: Task) => task.state !== "un-checked" || hasBody(task);
+const hasRecord = (task: Task) => task.state !== "un-checked" || (task.progress?.count ?? 0) > 0 || hasBody(task);
 
 // task와 group이 같은 이름을 가질 수 있으므로 종류까지 비교한다.
 const indexOf = (children: NoteElement[], el: NoteElement | null) => {

@@ -60,6 +60,7 @@ const routine = (name: string, order: number, groupName = "UNGROUPED"): Routine 
     intervalStart: "2026-01-01",
     enabled: true,
     tags: [],
+    timesPerDay: 1,
   },
 });
 

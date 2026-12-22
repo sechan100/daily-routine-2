@@ -2,7 +2,7 @@ import { Day, DayOfWeek } from "@shared/period/day";
 import { validateObsidianFileTitle } from "@shared/utils/validate-obsidian-file-title";
 import { keys } from "es-toolkit/compat";
 import { err, ok, Result } from "neverthrow";
-import { INTERVAL_UNITS, Routine, RoutineProperties } from "./routine-type";
+import { INTERVAL_UNITS, MAX_TIMES_PER_DAY, Routine, RoutineProperties } from "./routine-type";
 
 
 type NameValidationArgs = {
@@ -159,6 +159,18 @@ const validateRoutineProperties = (frontmatter: unknown): Result<RoutineProperti
   } else {
     // 구버전 루틴 파일에는 존재하지 않는 property이므로 기본값으로 채운다.
     p.tags = [];
+  }
+
+  if(p.timesPerDay !== undefined && p.timesPerDay !== null){
+    if(
+      typeof p.timesPerDay !== 'number' ||
+      !Number.isInteger(p.timesPerDay) ||
+      p.timesPerDay < 1 ||
+      p.timesPerDay > MAX_TIMES_PER_DAY
+    ) return err(`property 'timesPerDay' must be an integer between 1 and ${MAX_TIMES_PER_DAY}.`);
+  } else {
+    // 구버전 루틴 파일에는 존재하지 않는 property이고, Obsidian 속성 창에서 값을 지우면 null이 된다. 둘 다 하루 한 번으로 본다.
+    p.timesPerDay = 1;
   }
 
   return ok(p as RoutineProperties);

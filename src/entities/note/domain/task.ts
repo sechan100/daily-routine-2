@@ -4,6 +4,7 @@ import { Routine } from "@entities/routine";
 import { isTask, isTaskGroup, isUnfinishedTodo, RoutineNote, RoutineTask, Task, TodoTask } from "./note.type";
 import { NoteEntity } from "./note";
 import { takeItemLines } from "./item-lines";
+import { TaskProgressEntity } from "./task-progress";
 
 
 
@@ -35,14 +36,18 @@ const validateTodoName = (name: string, existingNames: string[] = []): Result<st
   return ok(name);
 }
 
-const createRoutineTask = (routine: Routine): RoutineTask => ({
-  elementType: "task",
-  name: routine.name,
-  taskType: "routine",
-  state: "un-checked",
-  showOnCalendar: routine.properties.showOnCalendar,
-  tags: routine.properties.tags ?? [],
-})
+const createRoutineTask = (routine: Routine): RoutineTask => {
+  const progress = TaskProgressEntity.start(routine.properties.timesPerDay);
+  return {
+    elementType: "task",
+    name: routine.name,
+    taskType: "routine",
+    state: "un-checked",
+    showOnCalendar: routine.properties.showOnCalendar,
+    tags: routine.properties.tags ?? [],
+    ...(progress ? { progress } : {}),
+  };
+}
 
 const createTodoTask = (name: string, showOnCalendar: boolean): TodoTask => ({
   elementType: "task",

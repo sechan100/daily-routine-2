@@ -37,6 +37,7 @@ const makeRoutine = (props: Partial<RoutineProperties>): Routine => ({
     intervalStart: "2025-01-01",
     enabled: true,
     tags: [],
+    timesPerDay: 1,
     ...props,
   },
 });
@@ -306,6 +307,20 @@ describe("validateRoutineProperties: interval 하위 호환", () => {
         tags,
       });
       expect(result.isErr()).toBe(true);
+    }
+  });
+
+  it("timesPerDay가 없거나(구버전 파일) 속성 창에서 값을 지웠으면 하루 한 번으로 채워진다", () => {
+    expect(RoutineEntity.validateRoutineProperties(oldFormatProperties())._unsafeUnwrap().timesPerDay).toBe(1);
+    expect(RoutineEntity.validateRoutineProperties({ ...oldFormatProperties(), timesPerDay: null })._unsafeUnwrap().timesPerDay).toBe(1);
+  });
+
+  it("timesPerDay는 1에서 99 사이의 정수만 허용한다", () => {
+    for(const timesPerDay of [1, 8, 99]){
+      expect(RoutineEntity.validateRoutineProperties({ ...oldFormatProperties(), timesPerDay }).isOk()).toBe(true);
+    }
+    for(const timesPerDay of [0, -1, 1.5, 100, "8"]){
+      expect(RoutineEntity.validateRoutineProperties({ ...oldFormatProperties(), timesPerDay }).isErr()).toBe(true);
     }
   });
 });

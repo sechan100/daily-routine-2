@@ -18,7 +18,8 @@ export const createNewRoutine = (): Routine => {
       intervalUnit: "day",
       intervalStart: Day.today().format(),
       enabled: true,
-      tags: []
+      tags: [],
+      timesPerDay: 1,
     }
   }
 }

@@ -110,6 +110,7 @@ const routine = (name: string, order: number, props?: Partial<RoutineProperties>
     intervalStart: "2025-01-01",
     enabled: true,
     tags: [],
+    timesPerDay: 1,
     ...props,
   },
 });

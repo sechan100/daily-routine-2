@@ -5,8 +5,14 @@ import { Day } from "@shared/period/day";
 
 /**
  * 루틴의 반복 설정을 한 줄로 요약한다. en "Every 3 months", "Mon, Wed, Fri" / ko "3개월마다", "월, 수, 금"
+ * 하루에 여러 번 하는 루틴이면 횟수를 덧붙인다. en "Every day · 8 times a day" / ko "매일 · 하루 8번"
  */
 export const formatSchedule = (p: RoutineProperties): string => {
+  const days = formatDays(p);
+  return p.timesPerDay > 1 ? `${days} · ${t("tasks.schedule.timesPerDay", { count: formatNumber(p.timesPerDay) })}` : days;
+}
+
+const formatDays = (p: RoutineProperties): string => {
   switch(p.activeCriteria){
     case "week": {
       const days = Day.getDaysOfWeek().filter(dow => p.daysOfWeek.includes(dow));

@@ -11,12 +11,15 @@ export const tasksStrings = defineStrings({
     "tasks.task.uncheckTitle": "Uncheck task",
     "tasks.task.uncheckConfirm": "Are you sure you want to uncheck this task?",
     "tasks.task.uncheck": "Uncheck",
+    "tasks.task.streak": "{count} in a row",
     "tasks.task.saveStateFailed": "Failed to save task state.",
     "tasks.task.updateFailed": "Failed to update '{name}'.",
     "tasks.group.saveFailed": "Failed to save group '{name}'.",
     "tasks.dnd.saveOrderFailed": "Failed to save order.",
 
     // 옵션 메뉴
+    "tasks.menu.complete": "Mark as done",
+    "tasks.menu.stepBack": "Undo one",
     "tasks.menu.checkAsFailed": "Check task as failed",
     "tasks.menu.skip": "Skip this time",
     "tasks.menu.pauseRoutine": "Pause routine",
@@ -52,6 +55,9 @@ export const tasksStrings = defineStrings({
     "tasks.routine.removeFromNoteConfirm": "Remove '{name}' from this note only? The routine itself is not deleted.",
     "tasks.routine.removeFromNoteFailed": "Failed to remove '{name}' from this note.",
     "tasks.routine.tagsPlaceholder": "tag1, tag2",
+    "tasks.routine.timesPerDay": "Times per day",
+    "tasks.routine.fewerTimes": "Fewer times",
+    "tasks.routine.moreTimes": "More times",
 
     // 루틴·그룹·할 일 이름 검증 메시지 (오류 코드는 그대로 두고 표시만 번역한다)
     "tasks.routineName.empty": "Routine name cannot be empty.",
@@ -163,6 +169,8 @@ export const tasksStrings = defineStrings({
     "tasks.schedule.lastDay": "last day",
     "tasks.schedule.next": "Next: {date}",
     "tasks.schedule.paused": "Paused",
+    // 하루 한 번인 루틴에는 보여주지 않으므로 복수형만 둔다.
+    "tasks.schedule.timesPerDay": "{count} times a day",
 
     // 모달 공통
     "tasks.modal.toggleValue": "Toggle value",
@@ -187,11 +195,14 @@ export const tasksStrings = defineStrings({
     "tasks.task.uncheckTitle": "항목 체크 해제",
     "tasks.task.uncheckConfirm": "이 항목의 체크를 해제할까요?",
     "tasks.task.uncheck": "체크 해제",
+    "tasks.task.streak": "{count}회 연속",
     "tasks.task.saveStateFailed": "항목 상태를 저장하지 못했습니다.",
     "tasks.task.updateFailed": "'{name}' 항목을 변경하지 못했습니다.",
     "tasks.group.saveFailed": "'{name}' 그룹을 저장하지 못했습니다.",
     "tasks.dnd.saveOrderFailed": "순서를 저장하지 못했습니다.",
 
+    "tasks.menu.complete": "완료로 표시",
+    "tasks.menu.stepBack": "한 번 되돌리기",
     "tasks.menu.checkAsFailed": "실패로 표시",
     "tasks.menu.skip": "이번에는 건너뛰기",
     "tasks.menu.pauseRoutine": "루틴 일시정지",
@@ -226,6 +237,9 @@ export const tasksStrings = defineStrings({
     "tasks.routine.removeFromNoteConfirm": "이 노트에서만 '{name}' 루틴을 제거할까요? 루틴 자체는 삭제되지 않습니다.",
     "tasks.routine.removeFromNoteFailed": "이 노트에서 '{name}' 루틴을 제거하지 못했습니다.",
     "tasks.routine.tagsPlaceholder": "태그1, 태그2",
+    "tasks.routine.timesPerDay": "하루 횟수",
+    "tasks.routine.fewerTimes": "횟수 줄이기",
+    "tasks.routine.moreTimes": "횟수 늘리기",
 
     "tasks.routineName.empty": "루틴 이름을 입력해 주세요.",
     "tasks.routineName.duplicated": "'{name}' 루틴이 이미 있습니다.",
@@ -332,6 +346,7 @@ export const tasksStrings = defineStrings({
     "tasks.schedule.lastDay": "말일",
     "tasks.schedule.next": "다음: {date}",
     "tasks.schedule.paused": "일시정지됨",
+    "tasks.schedule.timesPerDay": "하루 {count}번",
 
     "tasks.modal.toggleValue": "값 전환",
     "tasks.modal.saveFailed": "저장하지 못했습니다.",

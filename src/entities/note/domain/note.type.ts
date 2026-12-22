@@ -42,12 +42,19 @@ export type TaskParent = RoutineNote | TaskGroup;
 export type TaskType = "routine" | "todo";
 // 'skipped'는 이번에는 하지 않기로 한 task다. 실패와 달리 달성률과 연속 기록에 영향을 주지 않는다.
 export type TaskState = "un-checked" | "accomplished" | "failed" | "skipped";
+// 하루에 goal번 하는 task를 지금까지 count번 했다. (규칙은 TaskProgressEntity 참고)
+export type TaskProgress = {
+  count: number;
+  goal: number;
+}
 export type Task = NoteElement & {
   elementType: "task";
   taskType: TaskType;
   state: TaskState;
   showOnCalendar: boolean;
   tags: string[];
+  // 하루에 여러 번 하는 task에만 있다.
+  progress?: TaskProgress;
   // task 라인 아래에 사용자가 직접 쓴 줄들(하위 항목, 메모 등). 플러그인은 해석하지 않고 그대로 보존한다.
   // undefined면 저장할 때 파일에 있던 같은 이름 task의 body를 유지하고, 빈 배열이면 body를 지운다.
   body?: string[];
@@ -82,6 +89,9 @@ export type TaskMetaData = {
   type: TaskType;
   soc: boolean; // showOnCalendar
   tags?: string[]; // 구버전 라인과의 호환을 위해, 비어있는 경우 직렬화하지 않는다.
+  // 하루에 여러 번 하는 task에만 있다.
+  goal?: number;
+  count?: number;
 }
 
 export type NotePerformance = {

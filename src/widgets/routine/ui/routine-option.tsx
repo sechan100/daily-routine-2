@@ -92,6 +92,13 @@ export const useRoutineOptionModal = createModal(({ modal, routine: originalRout
       />
       <Modal.Separator />
 
+      {/* times per day */}
+      <RoutineOption.TimesPerDay
+        routine={routine}
+        setProperties={properties => dispatch({ type: "SET_PROPERTIES", payload: properties })}
+      />
+      <Modal.Separator />
+
       {/* show on calendar */}
       <Modal.ToggleSection
         name={t("common.showOnCalendar")}

@@ -5,6 +5,7 @@ import { t } from "@shared/i18n";
 import { Day } from "@shared/period/day";
 import { Notice } from "obsidian";
 import { carryOverTodos, notifyCarriedOver } from "./carry-over-todos";
+import { restoreMissingProgress } from "./restore-missing-progress";
 
 
 /**
@@ -15,13 +16,13 @@ export const resolveRoutineNote = async (day: Day): Promise<RoutineNote> => {
   // 오늘 노트를 바꾸므로 먼저 끝낸 뒤에 읽는다.
   if(day.isToday() && DR_SETTING.carryOverTodos()) await carryOverOncePerDay(day);
 
-  let routineNote = await noteRepository.load(day);
-  if(!routineNote){
-    const noteCreator = await RoutineNoteCreator.withLoadFromRepositoryAsync();
-    routineNote = noteCreator.create(day);
-    if(day.isToday()){
-      await noteRepository.persist(routineNote);
-    }
+  const savedNote = await noteRepository.load(day);
+  if(savedNote) return await restoreMissingProgress(savedNote);
+
+  const noteCreator = await RoutineNoteCreator.withLoadFromRepositoryAsync();
+  const routineNote = noteCreator.create(day);
+  if(day.isToday()){
+    await noteRepository.persist(routineNote);
   }
   return routineNote;
 }

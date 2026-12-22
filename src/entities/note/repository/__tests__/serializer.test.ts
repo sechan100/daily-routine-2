@@ -571,3 +571,20 @@ describe("removeUnfinishedTodoLines", () => {
     expect(removeUnfinishedTodoLines(day(), "no section", ["Other"])).toBe("no section");
   });
 });
+
+
+describe("하루에 여러 번 하는 task", () => {
+  const line = '- [ ] [[Workout]]%%{"type":"routine","soc":1,"goal":8,"count":3}%%';
+
+  it("목표와 횟수가 메타데이터에 저장되고, 다시 읽으면 같은 노트가 된다", () => {
+    const note: RoutineNote = { day: day(), children: [routineTask({ progress: { count: 3, goal: 8 } })] };
+    const serialized = serializeRoutineNote(note);
+    expect(serialized).toBe(["# Tasks", "## UNGROUPED", line].join("\n"));
+    expect(parseRoutineNote(day(), serialized)).toEqual(note);
+  });
+
+  it("노트에서 직접 체크하면 다 한 것으로 읽는다", () => {
+    const { children } = parseRoutineNote(day(), ["# Tasks", line.replace("[ ]", "[x]")].join("\n"));
+    expect(children).toEqual([routineTask({ state: "accomplished", progress: { count: 8, goal: 8 } })]);
+  });
+});

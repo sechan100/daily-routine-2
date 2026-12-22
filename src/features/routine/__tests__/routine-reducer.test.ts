@@ -21,6 +21,7 @@ const makeProps = (props: Partial<RoutineProperties>): RoutineProperties => ({
   intervalStart: "2025-01-01",
   enabled: true,
   tags: [],
+  timesPerDay: 1,
   ...props,
 });
 

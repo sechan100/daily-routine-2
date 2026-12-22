@@ -5,6 +5,7 @@ import { plugin } from "@shared/utils/plugin-service-locator";
 import { debounce } from "es-toolkit/compat";
 import { TAbstractFile } from "obsidian";
 import { useEffect, useRef } from "react";
+import { restoreMissingProgress } from "./restore-missing-progress";
 import { useRoutineNote } from "./use-routine-note";
 
 
@@ -34,7 +35,9 @@ export const useNoteFileSync = () => {
         const current = noteRef.current;
         if(disposed || !current.day.isSameDay(day)) return;
         if(JSON.stringify(current.children) === JSON.stringify(loaded.children)) return;
-        setNote(loaded);
+        const restored = await restoreMissingProgress(loaded);
+        if(disposed) return;
+        setNote(restored);
       } catch(e) {
         console.error("[Daily Routine] Failed to reload the routine note.", e);
       }

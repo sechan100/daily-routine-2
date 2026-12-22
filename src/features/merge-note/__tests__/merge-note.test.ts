@@ -47,6 +47,7 @@ const routine = (name: string, order: number, props?: Partial<RoutineProperties>
     intervalStart: "2025-01-01",
     enabled: true,
     tags: [],
+    timesPerDay: 1,
     ...props,
   },
 });
@@ -366,5 +367,23 @@ describe("mergeNote: 루틴 그룹의 본문", () => {
     const g = tGroup("G", [rTask("a")], true, ["memo"]);
     const merged = mergeNote(note("2025-01-16", [g]), creator, today());
     expect(merged.children).toEqual([g]);
+  });
+});
+
+
+describe("mergeNote: 하루에 여러 번 하는 루틴", () => {
+  it("병합해도 한 횟수가 남고, 목표 횟수는 바뀐 루틴을 따른다", () => {
+    const creator = RoutineNoteCreator.with([routine("water", 0, { timesPerDay: 10 })], []);
+    const merged = mergeNote(note(TODAY, [rTask("water", { progress: { count: 5, goal: 8 } })]), creator, today());
+    expect(merged.children).toEqual([rTask("water", { progress: { count: 5, goal: 10 } })]);
+  });
+
+  it("몇 번이라도 한 루틴은 일정이 바뀌어도 오늘 노트에서 지우지 않는다", () => {
+    const creator = RoutineNoteCreator.with([], []);
+    const merged = mergeNote(note(TODAY, [
+      rTask("water", { progress: { count: 1, goal: 8 } }),
+      rTask("stretch", { progress: { count: 0, goal: 3 } }),
+    ]), creator, today());
+    expect(names(merged.children)).toEqual(["water"]);
   });
 });

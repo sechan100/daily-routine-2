@@ -21,6 +21,7 @@ const properties = (partial: Partial<RoutineProperties>): RoutineProperties => (
   intervalStart: "2026-01-01",
   enabled: true,
   tags: [],
+  timesPerDay: 1,
   ...partial,
 });
 const inBoth = (partial: Partial<RoutineProperties>) => ["en", "ko"].map(language => {
@@ -45,6 +46,11 @@ describe("formatSchedule", () => {
     const p = properties({ activeCriteria: "month", daysOfMonth: [15, 1] });
     formatSchedule(p);
     expect(p.daysOfMonth).toEqual([15, 1]);
+  });
+
+  it("하루에 여러 번 하는 루틴만 횟수를 덧붙인다", () => {
+    expect(inBoth({ daysOfWeek: Day.getDaysOfWeek(), timesPerDay: 8 })).toEqual(["Every day · 8 times a day", "매일 · 하루 8번"]);
+    expect(inBoth({ daysOfWeek: Day.getDaysOfWeek(), timesPerDay: 1 })).toEqual(["Every day", "매일"]);
   });
 
   it("간격은 단위와 단수·복수를 맞춘다", () => {
