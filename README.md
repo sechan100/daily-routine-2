@@ -7,12 +7,13 @@
 ## Key Features
 
 - **Routines** — recurring tasks scheduled by weekday, day of month, or every N days, weeks, months, or years
+- **Several times a day** — give a routine a daily target (e.g. 8 glasses of water) and count up with each tap
 - **Skip and pause** — skip a routine for a day without breaking its streak, or pause it until you are ready to resume
 - **Todos** — one-time tasks for a specific date; bring the ones you left unfinished to today in one step
 - **Groups** — organize routines into collapsible groups
 - **Tags** — attach tags to a routine; they are appended to its task line in the daily note, so they work with tag queries, Dataview, and other task plugins
 - **Calendar** — see scheduled tasks at a glance, month by month, with completed tasks struck through
-- **Achievement** — monthly completion rate, perfect days, and per-routine streaks
+- **Achievement** — monthly completion rate, perfect days, per-routine streaks, and an overview grid of every routine's recent history
 - **Commands** — add todos, start routines, and move between days from the command palette (assign your own hotkeys)
 - **Mobile support** — works on phones and tablets, including drag-and-drop reordering
 - **Languages** — English and Korean (follows Obsidian's language); dates and numbers follow your Obsidian language as well
@@ -27,6 +28,8 @@ Every day, Daily Routine creates a plain Markdown note containing that day's tas
 
 You can check tasks directly in the note, too — the routine view picks up the change right away. Anything you write under a task (sub-items, comments) is kept when the plugin updates the note.
 
+The header shows how much of the day is done, and each routine shows its current streak. To keep the list short, turn on **Hide completed** in the note's menu; a link at the bottom of the list brings the completed tasks back.
+
 ### Routine
 
 ![Image|300](https://github.com/user-attachments/assets/189d640e-2fec-47c0-8163-abcb2937744a)
@@ -38,6 +41,8 @@ A routine is a recurring task. Three schedule types are supported:
 - **Interval** — repeat every N days, weeks, months, or years from a start date (e.g. every 3 days, every 3 months, or every March 1st)
 
 Each routine is stored as a Markdown file with its schedule in the frontmatter, so you can inspect or edit it by hand. Routines can also carry **tags**, which are appended to the generated task line (`- [ ] [[Workout]] #health`) for use with other plugins and queries.
+
+**Several times a day** — raise **Times per day** when you create or edit a routine to do it more than once a day. Each tap adds one (`3/8`), and the task is completed when it reaches the target. Use **Undo one** in the task menu to take a tap back, or **Mark as done** to finish it at once. If you sync several devices, update the plugin on all of them: older versions don't know about counts and drop them when they save the note.
 
 **Skipping a day** — choose **Skip this time** from a routine's menu on days it doesn't apply (sick, traveling, gym closed). A skipped task is saved as `- [-]`, is left out of your completion rate, and neither breaks nor extends the streak.
 
@@ -61,7 +66,7 @@ The calendar shows tasks that have **Show on calendar** enabled, so you can see 
 
 ![Image|300](https://github.com/user-attachments/assets/ef1a8cb7-97ec-4a18-b7d2-c02f6483aa19)
 
-Track your overall completion rate and per-routine consistency over time. Each month shows how many tasks you completed and how many perfect days you had; pick a routine to see its current and best streak.
+Track your overall completion rate and per-routine consistency over time. Each month shows how many tasks you completed and how many perfect days you had; pick a routine to see its current and best streak. **Overview** shows every routine's recent weeks side by side as a grid, one square per day.
 
 ## Installation
 
