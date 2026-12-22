@@ -56,6 +56,7 @@ const routine = (name: string, order: number, groupName = "UNGROUPED"): Routine 
     daysOfWeek: [],
     daysOfMonth: [],
     intervalDays: 1,
+    intervalUnit: "day",
     intervalStart: "2026-01-01",
     enabled: true,
     tags: [],

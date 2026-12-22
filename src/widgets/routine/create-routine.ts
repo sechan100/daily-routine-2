@@ -15,6 +15,7 @@ export const createNewRoutine = (): Routine => {
       daysOfWeek: Day.getDaysOfWeek(),
       daysOfMonth: [Day.today().date],
       intervalDays: 1,
+      intervalUnit: "day",
       intervalStart: Day.today().format(),
       enabled: true,
       tags: []

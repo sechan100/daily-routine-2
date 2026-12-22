@@ -43,6 +43,7 @@ const routine = (name: string, order: number, props?: Partial<RoutineProperties>
     daysOfWeek: Object.values(DayOfWeek),
     daysOfMonth: [],
     intervalDays: 1,
+    intervalUnit: "day",
     intervalStart: "2025-01-01",
     enabled: true,
     tags: [],

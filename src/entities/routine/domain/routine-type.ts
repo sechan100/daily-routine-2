@@ -23,6 +23,9 @@ export const isRoutine = (r: RoutineElement): r is Routine => {
   return r.routineElementType === "routine";
 }
 
+export const INTERVAL_UNITS = ["day", "week", "month", "year"] as const;
+export type IntervalUnit = typeof INTERVAL_UNITS[number];
+
 export type RoutineProperties = {
   order: number;
   group: string;
@@ -30,8 +33,11 @@ export type RoutineProperties = {
   activeCriteria: "week" | "month" | "interval";
   daysOfWeek: DayOfWeek[];
   daysOfMonth: number[];
+  // 반복 간격. 단위는 intervalUnit이다. (단위가 생기기 전 이름이지만, 저장된 루틴 파일과의 호환을 위해 그대로 둔다)
   intervalDays: number;
+  intervalUnit: IntervalUnit;
   intervalStart: string; // "YYYY-MM-DD"
+  // false면 일시정지된 루틴이다. 노트에 만들어지지 않지만 설정과 지난 기록은 남는다.
   enabled: boolean;
   tags: string[];
 };

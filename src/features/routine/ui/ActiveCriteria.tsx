@@ -70,6 +70,7 @@ export const ActiveCriteria = ({ className, routine, setProperties }: ActiveCrit
         :
         <IntervalOption
           intervalDays={routine.properties.intervalDays}
+          intervalUnit={routine.properties.intervalUnit}
           intervalStart={routine.properties.intervalStart}
           setProperties={setProperties}
         />

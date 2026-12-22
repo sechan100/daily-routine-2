@@ -106,6 +106,7 @@ const routine = (name: string, order: number, props?: Partial<RoutineProperties>
     daysOfWeek: Object.values(DayOfWeek),
     daysOfMonth: [],
     intervalDays: 1,
+    intervalUnit: "day",
     intervalStart: "2025-01-01",
     enabled: true,
     tags: [],
@@ -266,6 +267,16 @@ describe("requestNotesMerge: 화면 반영", () => {
     await requestNotesMerge(viewOf(today()).view, manual);
 
     expect(fileOf(today()).children).toEqual([rTask("b"), rTask("a", { state: "failed" })]);
+  });
+
+  it("직접 바꾼 노트를 저장할 때, 그 사이 파일에 들어온 todo를 잃지 않는다", async () => {
+    routines = [routine("b", 0), routine("a", 1)];
+    putNote(today(), [todo("carried"), rTask("a"), todo("t"), rTask("b")]);
+    const manual: RoutineNote = { day: today(), children: [rTask("b"), todo("t"), rTask("a")] };
+
+    await requestNotesMerge(viewOf(today()).view, manual);
+
+    expect(fileOf(today()).children).toEqual([todo("carried"), rTask("b"), todo("t"), rTask("a")]);
   });
 
   it("직접 바꾼 노트에도 앞선 병합 뒤에 만든 루틴을 반영한다", async () => {

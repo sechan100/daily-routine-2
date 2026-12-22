@@ -2,7 +2,7 @@ import { Day, DayOfWeek } from "@shared/period/day";
 import { validateObsidianFileTitle } from "@shared/utils/validate-obsidian-file-title";
 import { keys } from "es-toolkit/compat";
 import { err, ok, Result } from "neverthrow";
-import { Routine, RoutineProperties } from "./routine-type";
+import { INTERVAL_UNITS, Routine, RoutineProperties } from "./routine-type";
 
 
 type NameValidationArgs = {
@@ -120,6 +120,13 @@ const validateRoutineProperties = (frontmatter: unknown): Result<RoutineProperti
     p.intervalDays = 1;
   }
 
+  if('intervalUnit' in p){
+    if(!(INTERVAL_UNITS as readonly unknown[]).includes(p.intervalUnit)) return err(`property 'intervalUnit' must be one of ${INTERVAL_UNITS.join(", ")}.`);
+  } else {
+    // 구버전 루틴 파일에는 존재하지 않는 property이므로 기본값으로 채운다.
+    p.intervalUnit = "day";
+  }
+
   if('intervalStart' in p){
     // yaml 파서가 날짜를 Date 객체로 해석하는 경우를 보정한다. yaml의 날짜(시각 없음)는 UTC 자정이므로,
     // 로컬 시각으로 읽으면 UTC보다 서쪽(미주 등)에서는 하루 앞당겨진다. UTC 기준 연월일을 그대로 쓴다.
@@ -158,6 +165,27 @@ const validateRoutineProperties = (frontmatter: unknown): Result<RoutineProperti
 }
 
 /**
+ * intervalStart로부터 intervalDays(단위는 intervalUnit) 간격마다 돌아오는 날인지. 시작일 당일을 포함하고, 시작일 이전은 아니다.
+ * 월·년 단위는 시작일과 같은 날짜에 돌아오며, 그 달에 그 날짜가 없으면(31일, 2월 29일) 그 달의 마지막 날로 한다.
+ */
+const isOnInterval = (p: RoutineProperties, day: Day): boolean => {
+  const start = Day.fromString(p.intervalStart);
+  const dayDiff = day.wholeDayDiff(start);
+  if(dayDiff < 0) return false;
+
+  switch(p.intervalUnit){
+    case "day": return dayDiff % p.intervalDays === 0;
+    case "week": return dayDiff % (p.intervalDays * 7) === 0;
+    case "month":
+    case "year": {
+      const months = p.intervalUnit === "year" ? p.intervalDays * 12 : p.intervalDays;
+      const monthDiff = (day.year - start.year) * 12 + (day.month - start.month);
+      return monthDiff % months === 0 && day.date === Math.min(start.date, day.daysInMonth());
+    }
+  }
+}
+
+/**
  * routine의 여러 properties들을 분석하여, day에 루틴을 수행해야하는지의 여부를 반환한다.
  */
 const isDueTo = (routine: Routine, day: Day): boolean => {
@@ -179,10 +207,7 @@ const isDueTo = (routine: Routine, day: Day): boolean => {
     if(!p.daysOfWeek.contains(day.dow)) return false;
   }
   else if(p.activeCriteria === "interval") {
-    // intervalStart로부터 intervalDays 간격마다 수행한다. (시작일 당일 포함, 시작일 이전은 수행하지 않음)
-    const diff = day.wholeDayDiff(Day.fromString(p.intervalStart));
-    if(diff < 0) return false;
-    if(diff % p.intervalDays !== 0) return false;
+    if(!isOnInterval(p, day)) return false;
   }
   else {
     throw new Error('Invalid activeCriteria');
@@ -190,6 +215,21 @@ const isDueTo = (routine: Routine, day: Day): boolean => {
   return true;
 }
 
+// 다음 수행일을 찾는 기간(일). 1년에 한 번 하는 루틴까지는 항상 찾는다.
+const NEXT_DUE_WINDOW_DAYS = 366;
+
+/**
+ * from을 포함해 그 뒤로 처음 수행하는 날. 일시정지됐거나 1년 안에 수행일이 없으면 null.
+ */
+const nextDueDay = (routine: Routine, from: Day): Day | null => {
+  if(!routine.properties.enabled) return null;
+  let day = from;
+  for(let i = 0; i <= NEXT_DUE_WINDOW_DAYS; i++){
+    if(isDueTo(routine, day)) return day;
+    day = day.clone(m => m.add(1, "day"));
+  }
+  return null;
+}
 
 
 export const RoutineEntity = {
@@ -197,4 +237,5 @@ export const RoutineEntity = {
   validateTags,
   validateRoutineProperties,
   isDueTo,
+  nextDueDay,
 }

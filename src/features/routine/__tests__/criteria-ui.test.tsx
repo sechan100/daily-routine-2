@@ -72,27 +72,53 @@ describe("WeekOption", () => {
 
 
 describe("IntervalOption", () => {
-  it("영어: 'Every N days'와 사용자 언어의 시작일을 보여주고, 저장 값은 그대로 둔다", () => {
+  const interval = { intervalDays: 3, intervalUnit: "month", intervalStart: "2026-10-23" } as const;
+  const sentence = () => [...(container.querySelector("label") as HTMLElement).childNodes].map(n => n.nodeName === "#text" ? n.textContent : n.nodeName);
+  const unitSelect = () => container.querySelector("select") as HTMLSelectElement;
+  const dateInput = () => container.querySelector("input[type='date']") as HTMLInputElement;
+  // React가 관리하는 입력칸의 값을 사용자가 바꾼 것처럼 바꾼다.
+  const change = (el: HTMLInputElement | HTMLSelectElement, value: string) => act(() => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el), "value")?.set?.call(el, value);
+    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? "change" : "input", { bubbles: true }));
+  });
+
+  it("영어: 'Every N months' 순서로 숫자와 단위를 보여준다", () => {
     setAppLanguageForTest("en");
-    render(<IntervalOption intervalDays={3} intervalStart="2026-10-23" setProperties={jest.fn()} />);
-    expect(container.querySelector("label")?.textContent).toBe("Every  days");
+    render(<IntervalOption {...interval} setProperties={jest.fn()} />);
+    expect(sentence()).toEqual(["Every ", "INPUT", " ", "SELECT"]);
     expect(container.querySelector("input")?.value).toBe("3");
-    expect(container.textContent).toContain("Start date: Oct 23, 2026");
+    expect(unitSelect().value).toBe("month");
+    expect([...unitSelect().options].map(o => o.textContent)).toEqual(["days", "weeks", "months", "years"]);
   });
 
-  it("문장과 시작일 줄은 dir=auto라 오른쪽에서 왼쪽으로 쓰는 앱에서도 영어 어순이 유지된다", () => {
+  it("영어: 간격이 1이면 단위를 단수로 쓴다", () => {
     setAppLanguageForTest("en");
-    render(<IntervalOption intervalDays={3} intervalStart="2026-10-23" setProperties={jest.fn()} />);
-    expect(container.querySelector("label")?.getAttribute("dir")).toBe("auto");
-    expect(container.querySelector("span[dir='auto']")?.textContent).toContain("Start date");
+    render(<IntervalOption {...interval} intervalDays={1} setProperties={jest.fn()} />);
+    expect([...unitSelect().options].map(o => o.textContent)).toEqual(["day", "week", "month", "year"]);
   });
 
-  it("한국어: 입력칸 뒤에 '일마다'가 붙는다", () => {
+  it("문장은 dir=auto라 오른쪽에서 왼쪽으로 쓰는 앱에서도 영어 어순이 유지된다", () => {
+    setAppLanguageForTest("en");
+    render(<IntervalOption {...interval} setProperties={jest.fn()} />);
+    expect(container.querySelector("label")?.getAttribute("dir")).toBe("auto");
+  });
+
+  it("한국어: 단위 뒤에 '마다'가 붙는다", () => {
     setAppLanguageForTest("ko");
-    render(<IntervalOption intervalDays={3} intervalStart="2026-10-23" setProperties={jest.fn()} />);
-    expect(container.querySelector("label")?.textContent).toBe("일마다");
-    expect(container.textContent).toContain("시작일: 2026년 10월 23일");
+    render(<IntervalOption {...interval} setProperties={jest.fn()} />);
+    expect(sentence()).toEqual(["INPUT", " ", "SELECT", "마다"]);
+    expect([...unitSelect().options].map(o => o.textContent)).toEqual(["일", "주", "개월", "년"]);
     expect(container.querySelectorAll("button")[0].textContent).toBe("오늘부터 시작");
+  });
+
+  it("단위와 시작일을 바꾸면 저장 형식의 값으로 올린다", () => {
+    const setProperties = jest.fn();
+    render(<IntervalOption {...interval} setProperties={setProperties} />);
+    expect(dateInput().value).toBe("2026-10-23");
+    change(unitSelect(), "year");
+    expect(setProperties).toHaveBeenCalledWith({ intervalUnit: "year" });
+    change(dateInput(), "2027-03-01");
+    expect(setProperties).toHaveBeenCalledWith({ intervalStart: "2027-03-01" });
   });
 });
 

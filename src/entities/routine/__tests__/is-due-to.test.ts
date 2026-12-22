@@ -33,6 +33,7 @@ const makeRoutine = (props: Partial<RoutineProperties>): Routine => ({
     daysOfWeek: [],
     daysOfMonth: [],
     intervalDays: 1,
+    intervalUnit: "day",
     intervalStart: "2025-01-01",
     enabled: true,
     tags: [],
@@ -104,6 +105,78 @@ describe("isDueTo: interval", () => {
       enabled: false,
     });
     expect(isDueTo(disabled, "2025-01-10")).toBe(false);
+  });
+});
+
+
+describe("isDueTo: interval 단위(주·개월·년)", () => {
+  const interval = (props: Partial<RoutineProperties>) => makeRoutine({ activeCriteria: "interval", ...props });
+
+  it("N주마다: 시작일과 같은 요일에 N주 간격으로 수행한다", () => {
+    const biweekly = interval({ intervalDays: 2, intervalUnit: "week", intervalStart: "2025-01-10" });
+    expect(isDueTo(biweekly, "2025-01-10")).toBe(true);
+    expect(isDueTo(biweekly, "2025-01-17")).toBe(false);
+    expect(isDueTo(biweekly, "2025-01-24")).toBe(true);
+    expect(isDueTo(biweekly, "2024-12-27")).toBe(false); // 시작일 이전
+  });
+
+  it("N개월마다: 시작일과 같은 날짜에 N개월 간격으로 수행한다", () => {
+    const quarterly = interval({ intervalDays: 3, intervalUnit: "month", intervalStart: "2025-11-15" });
+    expect(isDueTo(quarterly, "2025-11-15")).toBe(true);
+    expect(isDueTo(quarterly, "2025-12-15")).toBe(false);
+    expect(isDueTo(quarterly, "2026-02-15")).toBe(true); // 해를 넘긴다
+    expect(isDueTo(quarterly, "2026-02-14")).toBe(false);
+    expect(isDueTo(quarterly, "2025-08-15")).toBe(false); // 시작일 이전
+  });
+
+  it("그 달에 시작일의 날짜가 없으면 말일에 수행하고, 다음 달에는 원래 날짜로 돌아온다", () => {
+    const monthly = interval({ intervalDays: 1, intervalUnit: "month", intervalStart: "2025-01-31" });
+    expect(isDueTo(monthly, "2025-02-28")).toBe(true);
+    expect(isDueTo(monthly, "2025-02-27")).toBe(false);
+    expect(isDueTo(monthly, "2025-03-28")).toBe(false);
+    expect(isDueTo(monthly, "2025-03-31")).toBe(true);
+    expect(isDueTo(monthly, "2025-04-30")).toBe(true);
+  });
+
+  it("N년마다: 시작일과 같은 월·일에 수행한다", () => {
+    const yearly = interval({ intervalDays: 1, intervalUnit: "year", intervalStart: "2025-03-01" });
+    expect(isDueTo(yearly, "2025-03-01")).toBe(true);
+    expect(isDueTo(yearly, "2026-03-01")).toBe(true);
+    expect(isDueTo(yearly, "2026-02-28")).toBe(false);
+    expect(isDueTo(yearly, "2026-04-01")).toBe(false);
+    expect(isDueTo(yearly, "2024-03-01")).toBe(false); // 시작일 이전
+  });
+
+  it("2월 29일에 시작한 연 단위 루틴은 평년에 2월 28일에 수행한다", () => {
+    const leap = interval({ intervalDays: 1, intervalUnit: "year", intervalStart: "2024-02-29" });
+    expect(isDueTo(leap, "2025-02-28")).toBe(true);
+    expect(isDueTo(leap, "2028-02-28")).toBe(false);
+    expect(isDueTo(leap, "2028-02-29")).toBe(true);
+  });
+});
+
+
+describe("nextDueDay", () => {
+  const next = (routine: Routine, from: string) => RoutineEntity.nextDueDay(routine, Day.fromString(from))?.format() ?? null;
+
+  it("기준일이 수행일이면 기준일을, 아니면 그 뒤의 첫 수행일을 돌려준다", () => {
+    const monWed = makeRoutine({ activeCriteria: "week", daysOfWeek: [DayOfWeek.MON, DayOfWeek.WED] });
+    expect(next(monWed, "2025-01-13")).toBe("2025-01-13");
+    expect(next(monWed, "2025-01-14")).toBe("2025-01-15");
+    expect(next(monWed, "2025-01-16")).toBe("2025-01-20");
+  });
+
+  it("시작일이 아직 오지 않은 간격 루틴은 시작일을 돌려준다", () => {
+    const yearly = makeRoutine({ activeCriteria: "interval", intervalUnit: "year", intervalDays: 1, intervalStart: "2025-12-25" });
+    expect(next(yearly, "2025-01-01")).toBe("2025-12-25");
+    expect(next(yearly, "2025-12-26")).toBe("2026-12-25");
+  });
+
+  it("찾는 기간 안에 수행일이 없거나 일시정지된 루틴이면 null", () => {
+    const every5years = makeRoutine({ activeCriteria: "interval", intervalUnit: "year", intervalDays: 5, intervalStart: "2025-01-01" });
+    expect(next(every5years, "2025-01-02")).toBeNull();
+    const paused = makeRoutine({ activeCriteria: "week", daysOfWeek: [DayOfWeek.MON], enabled: false });
+    expect(next(paused, "2025-01-13")).toBeNull();
   });
 });
 
@@ -184,6 +257,20 @@ describe("validateRoutineProperties: interval 하위 호환", () => {
         intervalDays,
       });
       expect(result.isErr()).toBe(true);
+    }
+  });
+
+  it("intervalUnit이 없는 이전 버전 파일은 일 단위로 읽는다", () => {
+    const result = RoutineEntity.validateRoutineProperties({ ...oldFormatProperties(), intervalDays: 3 });
+    expect(result._unsafeUnwrap().intervalUnit).toBe("day");
+  });
+
+  it("intervalUnit은 day·week·month·year만 허용한다", () => {
+    for (const intervalUnit of ["day", "week", "month", "year"]) {
+      expect(RoutineEntity.validateRoutineProperties({ ...oldFormatProperties(), intervalUnit }).isOk()).toBe(true);
+    }
+    for (const intervalUnit of ["days", "", 1, null]) {
+      expect(RoutineEntity.validateRoutineProperties({ ...oldFormatProperties(), intervalUnit }).isErr()).toBe(true);
     }
   });
 

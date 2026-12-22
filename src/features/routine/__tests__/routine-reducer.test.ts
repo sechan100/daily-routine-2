@@ -1,6 +1,7 @@
-import { RoutineProperties } from "@entities/routine/domain/routine-type";
+import { Routine, RoutineProperties } from "@entities/routine/domain/routine-type";
 import { DayOfWeek } from "@shared/period/day";
-import { getActiveCriteriaError } from "@features/routine/routine-reducer";
+import { RoutineEntity } from "@entities/routine/domain/routine";
+import { getActiveCriteriaError, routineReducer } from "@features/routine/routine-reducer";
 
 jest.mock("@app/settings/setting-provider", () => ({
   DR_SETTING: {
@@ -16,6 +17,7 @@ const makeProps = (props: Partial<RoutineProperties>): RoutineProperties => ({
   daysOfWeek: [DayOfWeek.MON],
   daysOfMonth: [1],
   intervalDays: 1,
+  intervalUnit: "day",
   intervalStart: "2025-01-01",
   enabled: true,
   tags: [],
@@ -45,5 +47,22 @@ describe("getActiveCriteriaError", () => {
 
   it("interval 루틴의 intervalDays가 1 이상의 정수면 저장할 수 있다", () => {
     expect(getActiveCriteriaError(makeProps({ activeCriteria: "interval", intervalDays: 3 }))).toBeNull();
+  });
+});
+
+describe("routineReducer", () => {
+  const change = (before: Partial<RoutineProperties>, payload: Partial<RoutineProperties>) => {
+    return routineReducer({ name: "a", properties: makeProps(before) } as Routine, { type: "SET_PROPERTIES", payload }).properties;
+  };
+
+  it.each(["week", "month"] as const)("간격 입력칸을 비운 채 %s 반복으로 바꿔도 다시 읽을 수 있는 값으로 저장한다", (activeCriteria) => {
+    const saved = change({ activeCriteria: "interval", intervalStart: "", intervalDays: NaN }, { activeCriteria });
+    expect(getActiveCriteriaError(saved)).toBeNull();
+    expect(RoutineEntity.validateRoutineProperties({ ...saved }).isOk()).toBe(true);
+  });
+
+  it("간격 반복을 고르고 있는 동안에는 비운 입력을 그대로 두고, 올바른 값은 기준을 바꿔도 유지한다", () => {
+    expect(change({ activeCriteria: "interval" }, { intervalStart: "" }).intervalStart).toBe("");
+    expect(change({ activeCriteria: "interval", intervalDays: 3 }, { activeCriteria: "week" })).toMatchObject({ intervalDays: 3, intervalStart: "2025-01-01" });
   });
 });
