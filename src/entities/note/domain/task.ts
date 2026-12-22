@@ -1,8 +1,9 @@
 import { err, ok, Result } from "neverthrow";
 import { validateObsidianFileTitle } from "@shared/utils/validate-obsidian-file-title";
 import { Routine } from "@entities/routine";
-import { isTask, isTaskGroup, RoutineNote, RoutineTask, Task, TodoTask } from "./note.type";
+import { isTask, isTaskGroup, isUnfinishedTodo, RoutineNote, RoutineTask, Task, TodoTask } from "./note.type";
 import { NoteEntity } from "./note";
+import { takeItemLines } from "./item-lines";
 
 
 
@@ -81,6 +82,13 @@ const updateTask = (note: RoutineNote, originalName: string, task: RoutineTask |
   return { ...note, children };
 }
 
+// 다른 날로 옮길 수 있도록, body에는 그 todo에 속한 줄만 담는다. (noteRepository.removeUnfinishedTodos가 지우는 줄과 같다)
+const unfinishedTodos = (note: RoutineNote): TodoTask[] => {
+  return NoteEntity.flatten(note)
+  .filter(isUnfinishedTodo)
+  .map(todo => todo.body ? { ...todo, body: takeItemLines(todo.body) } : todo);
+}
+
 
 export const TaskEntity = {
   validateTaskName,
@@ -89,4 +97,5 @@ export const TaskEntity = {
   createTodoTask,
   removeTask,
   updateTask,
+  unfinishedTodos,
 }

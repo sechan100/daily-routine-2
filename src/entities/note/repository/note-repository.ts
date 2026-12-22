@@ -7,7 +7,7 @@ import { DR_SETTING } from "@app/settings/setting-provider";
 import { doConfirm } from "@shared/components/modal/confirm-modal";
 import { formatFullDate, t } from "@shared/i18n";
 import { RoutineNote } from "../domain/note.type";
-import { parseRoutineNote, serializeRoutineNote, writeTasksSection } from "./serializer";
+import { parseRoutineNote, removeUnfinishedTodoLines, serializeRoutineNote, writeTasksSection } from "./serializer";
 
 
 
@@ -96,6 +96,9 @@ interface NoteRepository {
    * mutate가 아무것도 바꾸지 않으면 파일 내용을 바꾸지 않는다.
    */
   updateWith(day: Day, mutate: (current: RoutineNote) => RoutineNote): Promise<RoutineNote | null>;
+
+  // 다른 날로 옮긴 todo를 노트에서 지운다. todo 아래에 이어 쓴 다른 글은 남긴다. (removeUnfinishedTodoLines 참고)
+  removeUnfinishedTodos(day: Day, names: string[]): Promise<void>;
 
   updateIfExist(routineNote: RoutineNote): Promise<boolean>;
 
@@ -216,6 +219,11 @@ export const noteRepository: NoteRepository = {
       return writeTasksSection(data, updated);
     });
     return updated;
+  },
+
+  async removeUnfinishedTodos(day, names){
+    const file = ROUTINE_NOTE_FILE(day);
+    if(file) await fileAccessor.writeFile(file, (data) => removeUnfinishedTodoLines(day, data, names));
   },
 
   async updateIfExist(routineNote: RoutineNote){

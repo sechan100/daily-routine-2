@@ -1,5 +1,5 @@
 import { RoutineNote, RoutineTask, TaskGroup, TodoTask } from "@entities/note/domain/note.type";
-import { parseRoutineNote, serializeRoutineNote, writeTasksSection } from "@entities/note/repository/serializer";
+import { parseRoutineNote, removeUnfinishedTodoLines, serializeRoutineNote, writeTasksSection } from "@entities/note/repository/serializer";
 import { Day } from "@shared/period/day";
 
 jest.mock("@app/settings/setting-provider", () => ({
@@ -538,5 +538,36 @@ describe("serializer: 섹션 밖의 byte는 바뀌지 않는다", () => {
     const startedAt = Date.now();
     writeTasksSection(content, note);
     expect(Date.now() - startedAt).toBeLessThan(1000);
+  });
+});
+
+
+describe("removeUnfinishedTodoLines", () => {
+  const todoLine = (name: string, state = " ") => `- [${state}] ${name}%%{"type":"todo","soc":0}%%`;
+  const routineLine = '- [x] [[Run]]%%{"type":"routine","soc":0}%%';
+  const lines = (...l: string[]) => l.join("\n");
+
+  it("todo와 들여쓴 하위 줄만 지우고, 이어 쓴 글과 섹션 밖은 그대로 둔다", () => {
+    const content = lines("---", "a: 1", "---", "# Tasks", "## UNGROUPED", routineLine, todoLine("Buy milk"), "\t- 2L", "", "  memo", "", "### Journal", "Today was great.", "", "# Other", "keep", "");
+    expect(removeUnfinishedTodoLines(day(), content, ["Buy milk"])).toBe(
+      lines("---", "a: 1", "---", "# Tasks", "## UNGROUPED", routineLine, "", "### Journal", "Today was great.", "", "# Other", "keep", "")
+    );
+  });
+
+  it("앞에 다른 task가 없어도 이어 쓴 글을 잃지 않는다", () => {
+    const content = lines("# Tasks", "## UNGROUPED", todoLine("Buy milk"), "### Journal", "Today was great.");
+    expect(removeUnfinishedTodoLines(day(), content, ["Buy milk"])).toBe(lines("# Tasks", "### Journal", "Today was great."));
+  });
+
+  it("끝낸 todo와 이름이 같은 루틴은 두고, 같은 이름은 하나만 지운다", () => {
+    const content = lines("# Tasks", "## Home", todoLine("Run", "x"), todoLine("Run"), todoLine("Run"), "## UNGROUPED", routineLine);
+    expect(removeUnfinishedTodoLines(day(), content, ["Run"])).toBe(lines("# Tasks", "## Home", todoLine("Run", "x"), todoLine("Run"), "## UNGROUPED", routineLine));
+  });
+
+  it("CRLF 파일의 줄바꿈을 유지하고, 지울 것이 없으면 내용을 바꾸지 않는다", () => {
+    const content = ["# Tasks", "## UNGROUPED", routineLine, todoLine("Buy milk"), "\t- 2L", "# Other", "a"].join("\r\n");
+    expect(removeUnfinishedTodoLines(day(), content, ["Buy milk"])).toBe(["# Tasks", "## UNGROUPED", routineLine, "# Other", "a"].join("\r\n"));
+    expect(removeUnfinishedTodoLines(day(), content, ["Other"])).toBe(content);
+    expect(removeUnfinishedTodoLines(day(), "no section", ["Other"])).toBe("no section");
   });
 });

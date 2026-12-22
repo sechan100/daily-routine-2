@@ -1,14 +1,14 @@
 /** @jsxImportSource @emotion/react */
 import { isTask, isTaskGroup } from '@entities/note';
-import { noteViewEvents, useNoteFileSync, useRoutineNote } from "@features/note";
+import { noteViewEvents, onTodosCarriedOver, useNoteFileSync, useRoutineNote } from "@features/note";
 import { renderTask, TaskDndContext } from '@features/task-el';
 import { t } from '@shared/i18n';
 import { Day } from '@shared/period/day';
 import { useToday } from '@shared/today/use-today';
 import { dr } from "@shared/utils/daily-routine-bem";
-import { useStartRoutineModal } from '@widgets/routine';
+import { useRoutineListModal, useStartRoutineModal } from '@widgets/routine';
 import { TaskGroupWidget, useCreateGroupModal } from '@widgets/task-group';
-import { useAddTodoModal } from '@widgets/todo';
+import { confirmCarryOverTodos, useAddTodoModal } from '@widgets/todo';
 import { WeeksWidget } from "@widgets/weeks";
 import { Menu, Notice } from "obsidian";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -20,6 +20,8 @@ import { useTodayRollover } from './use-today-rollover';
 
 const startRoutineIcon = "alarm-clock-plus";
 const addTodoIcon = "list-plus";
+const allRoutinesIcon = "list";
+const carryOverIcon = "calendar-arrow-down";
 
 const bem = dr("note");
 
@@ -39,9 +41,11 @@ export const RoutineNoteContent = () => {
   const AddTodoModal = useAddTodoModal();
   const StartRoutineModal = useStartRoutineModal();
   const CreateGroupModal = useCreateGroupModal();
+  const RoutineListModal = useRoutineListModal();
 
   const openAddTodo = useCallback(() => AddTodoModal.open({}), [AddTodoModal]);
   const openStartRoutine = useCallback(() => StartRoutineModal.open({}), [StartRoutineModal]);
+  const openRoutineList = useCallback(() => RoutineListModal.open({}), [RoutineListModal]);
 
   const [weeksRecenterSignal, setWeeksRecenterSignal] = useState(0);
   const goToToday = useCallback(() => {
@@ -53,6 +57,14 @@ export const RoutineNoteContent = () => {
     }
   }, [setNote]);
 
+  // 주간 바는 보고 있는 날의 달성률만 갱신하므로, 여러 날의 노트가 함께 바뀌면 key를 바꿔 다시 불러온다.
+  const [weeksReloadKey, setWeeksReloadKey] = useState(0);
+  useEffect(() => onTodosCarriedOver(() => setWeeksReloadKey(n => n + 1)), []);
+
+  const carryOverTodos = useCallback(async () => {
+    if(await confirmCarryOverTodos()) setNote(Day.today());
+  }, [setNote]);
+
   // 명령(command palette, 단축키)으로 들어온 동작
   useEffect(() => noteViewEvents.subscribe(action => {
     switch(action.type){
@@ -62,6 +74,12 @@ export const RoutineNoteContent = () => {
       case "start-routine":
         openStartRoutine();
         break;
+      case "all-routines":
+        openRoutineList();
+        break;
+      case "carry-over-todos":
+        void carryOverTodos();
+        break;
       case "go-to-today":
         goToToday();
         break;
@@ -69,7 +87,7 @@ export const RoutineNoteContent = () => {
         setNote(noteRef.current.day.clone(m => m.add(action.offset, "day")));
         break;
     }
-  }), [goToToday, openAddTodo, openStartRoutine, setNote]);
+  }), [carryOverTodos, goToToday, openAddTodo, openRoutineList, openStartRoutine, setNote]);
 
   const syncNotesWithRoutines = useCallback(async () => {
     // 실패한 노트가 있으면 mergeNotes가 직접 알린다.
@@ -97,13 +115,25 @@ export const RoutineNoteContent = () => {
 
     m.addSeparator();
     m.addItem(item => {
+      item.setIcon(allRoutinesIcon);
+      item.setTitle(t("shell.action.allRoutines"));
+      item.onClick(openRoutineList);
+    });
+    m.addItem(item => {
+      item.setIcon(carryOverIcon);
+      item.setTitle(t("shell.action.carryOverTodos"));
+      item.onClick(() => {
+        void carryOverTodos();
+      });
+    });
+    m.addItem(item => {
       item.setIcon("refresh-cw");
       item.setTitle(t("shell.action.syncNotes"));
       item.onClick(() => {
         void syncNotesWithRoutines();
       });
     });
-  }, [CreateGroupModal, openAddTodo, openStartRoutine, syncNotesWithRoutines]);
+  }, [CreateGroupModal, carryOverTodos, openAddTodo, openRoutineList, openStartRoutine, syncNotesWithRoutines]);
 
   // 날짜를 바꾸면 목록을 맨 위부터 보여준다.
   // 실제 스크롤 컨테이너는 TaskDndContext 안쪽에 있으므로, 목록에서 바깥 컨테이너까지 올라가며 모두 되돌린다.
@@ -132,7 +162,7 @@ export const RoutineNoteContent = () => {
         overflow: "hidden",
       }}
     >
-      <WeeksWidget className={bem("weeks")} recenterSignal={weeksRecenterSignal} />
+      <WeeksWidget key={weeksReloadKey} className={bem("weeks")} recenterSignal={weeksRecenterSignal} />
       <NoteHeader
         className={bem("header")}
         day={note.day}
@@ -180,6 +210,7 @@ export const RoutineNoteContent = () => {
       <AddTodoModal />
       <StartRoutineModal />
       <CreateGroupModal />
+      <RoutineListModal />
     </div>
   );
 }

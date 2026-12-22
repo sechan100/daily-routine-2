@@ -7,6 +7,8 @@ import mitt from "mitt";
 export type NoteViewAction =
   | { type: "add-todo" }
   | { type: "start-routine" }
+  | { type: "all-routines" }
+  | { type: "carry-over-todos" }
   | { type: "go-to-today" }
   | { type: "shift-day"; offset: number };
 

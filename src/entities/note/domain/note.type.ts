@@ -74,6 +74,9 @@ export type TodoTask = Task & {
 export const isTodoTask = (todoTask: unknown): todoTask is TodoTask => {
   return isTask(todoTask) && todoTask.taskType === "todo";
 }
+export const isUnfinishedTodo = (todoTask: unknown): todoTask is TodoTask => {
+  return isTodoTask(todoTask) && todoTask.state === "un-checked";
+}
 
 export type TaskMetaData = {
   type: TaskType;

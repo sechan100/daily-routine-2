@@ -1,5 +1,6 @@
 import { switchTo } from "@shared/utils/switch-utils";
-import { isRoutineTask, isTask, isTaskGroup, isTodoTask, NoteElement, RoutineNote, RoutineTask, Task, TaskGroup, TaskState, TodoTask } from "../domain/note.type";
+import { isRoutineTask, isTask, isTaskGroup, isTodoTask, isUnfinishedTodo, NoteElement, RoutineNote, RoutineTask, Task, TaskGroup, TaskState, TodoTask } from "../domain/note.type";
+import { takeItemLines } from "../domain/item-lines";
 import { Day } from "@shared/period/day";
 import { checkboxChars, TASKS_HEADING_REGEX, UNGROUPED_HEADING } from "./serialize-constants";
 
@@ -383,4 +384,33 @@ export const writeTasksSection = (content: string, note: RoutineNote): string =>
   const sectionBody = crlfToLf(content.slice(range.bodyStart, range.end));
   const gap = sectionBody.slice(sectionBody.trimEnd().length).replace(/[^\n]/g, '');
   return content.slice(0, range.start) + toEol(section + gap, eol) + content.slice(range.end);
+}
+
+/**
+ * 끝내지 못한 todo를 names의 이름마다 하나씩, 그 항목에 속한 줄과 함께 지운 새 파일 내용을 반환한다.
+ * todo 아래에 이어 쓴 다른 글(일기, 메모 등)은 그날의 기록이므로 남긴다.
+ */
+export const removeUnfinishedTodoLines = (day: Day, content: string, names: string[]): string => {
+  const range = findTasksSection(content);
+  if(range === null) return content;
+  const lines = sectionLines(content, range);
+  const remaining = new Set(names);
+  const kept: string[] = [];
+  let i = 0;
+  while(i < lines.length){
+    const task = parseTask(lines[i]);
+    // Set.delete는 이름이 남아 있을 때만 true이므로, 이름마다 처음 만난 하나만 지운다.
+    if(task && isUnfinishedTodo(task) && remaining.delete(task.name)){
+      let next = i + 1;
+      while(next < lines.length && parseTask(lines[next]) === null && parseHeadingName(lines[next]) === null) next++;
+      i += 1 + takeItemLines(lines.slice(i + 1, next)).length;
+    } else {
+      kept.push(lines[i]);
+      i++;
+    }
+  }
+  if(kept.length === lines.length) return content;
+  const removed = content.slice(0, range.bodyStart) + toEol(['', ...kept].join('\n'), dominantEol(content)) + content.slice(range.end);
+  // 비게 된 UNGROUPED heading 등을 다른 저장과 같은 모양으로 정리한다.
+  return writeTasksSection(removed, parseRoutineNote(day, removed));
 }

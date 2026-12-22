@@ -1,6 +1,7 @@
 import DailyRoutinePlugin from "src/main";
 import { App, PluginSettingTab, Setting } from "obsidian";
-import { t } from "@shared/i18n";
+import { formatNumber, t } from "@shared/i18n";
+import { CARRY_OVER_WINDOW_DAYS } from "@features/note";
 import { FolderSuggest } from "@shared/suggesters/FolderSuggester";
 import { useLeaf } from "@shared/view/use-leaf";
 import { toFolderPathSetting } from "./folder-path";
@@ -70,6 +71,18 @@ export class DailyRoutineSettingTab extends PluginSettingTab {
       .setValue(this.plugin.settings.confirmUncheckTask)
       .onChange((value) => {
         this.updateSettings({ confirmUncheckTask: value });
+      })
+    })
+
+    // Carry over unfinished todos
+    new Setting(containerEl)
+    .setName(t("shell.settings.carryOverTodos.name"))
+    .setDesc(t("shell.settings.carryOverTodos.desc", { days: formatNumber(CARRY_OVER_WINDOW_DAYS) }))
+    .addToggle(toggle => {
+      toggle
+      .setValue(this.plugin.settings.carryOverTodos)
+      .onChange((value) => {
+        this.updateSettings({ carryOverTodos: value });
       })
     })
 

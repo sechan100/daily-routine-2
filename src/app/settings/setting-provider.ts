@@ -32,6 +32,10 @@ export const DR_SETTING = {
     return s().confirmUncheckTask;
   },
 
+  carryOverTodos(){
+    return s().carryOverTodos;
+  },
+
   defaultRoutineShowOnCalendar(){
     return s().defaultRoutineShowOnCalendar;
   },

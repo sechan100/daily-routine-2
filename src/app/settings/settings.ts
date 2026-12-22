@@ -9,6 +9,8 @@ export interface DailyRoutinePluginSettings {
   // 이전 버전과의 호환을 위해 남겨둔다. 읽을 때는 weekStart가 없을 때만 쓰고, 저장할 때는 weekStart와 맞춰 둔다.
   isMondayStartOfWeek: boolean;
   confirmUncheckTask: boolean;
+  // 그날 처음 오늘 노트를 열 때 지난 노트의 끝내지 못한 todo를 옮겨온다.
+  carryOverTodos: boolean;
   defaultRoutineShowOnCalendar: boolean;
   defaultTodoShowOnCalendar: boolean;
 }
@@ -18,6 +20,8 @@ export const DEFAULT_SETTINGS: DailyRoutinePluginSettings = {
   weekStart: "monday",
   isMondayStartOfWeek: true,
   confirmUncheckTask: true,
+  // 지난 노트의 내용을 바꾸는 동작이므로 사용자가 켜야만 한다.
+  carryOverTodos: false,
   defaultRoutineShowOnCalendar: false,
   defaultTodoShowOnCalendar: true
 }

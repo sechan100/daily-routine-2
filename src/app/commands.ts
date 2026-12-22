@@ -40,6 +40,20 @@ export const registerCommands = (plugin: Plugin) => {
   });
 
   plugin.addCommand({
+    id: "all-routines",
+    icon: "list",
+    name: t("shell.action.allRoutines"),
+    callback: () => void runOnNoteView({ type: "all-routines" }),
+  });
+
+  plugin.addCommand({
+    id: "carry-over-todos",
+    icon: "calendar-arrow-down",
+    name: t("shell.action.carryOverTodos"),
+    callback: () => void runOnNoteView({ type: "carry-over-todos" }),
+  });
+
+  plugin.addCommand({
     id: "go-to-today",
     icon: "calendar-check",
     name: t("shell.action.goToToday"),
