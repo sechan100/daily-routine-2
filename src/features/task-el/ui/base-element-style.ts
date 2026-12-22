@@ -1,9 +1,16 @@
 import { css } from "@emotion/react";
+import { accentTint } from "@shared/components/accent-tint";
 
 
-export const elementHeight = "2.5em";
+// 손가락으로 누르는 기기에서는 행을 더 높게 한다.
+export const elementHeightStyle = css({
+  height: 36,
+  ".is-mobile &": {
+    height: 44,
+  },
+});
 
-export const rowRadius = "6px";
+export const rowRadius = "var(--radius-m)";
 
 export const baseHeaderStyle = css({
   display: "flex",
@@ -49,9 +56,8 @@ export const pressedStyle = css({
     width: "100%",
     height: "100%",
     borderRadius: rowRadius,
-    backgroundColor: "var(--color-base-40)",
+    backgroundColor: "var(--background-modifier-active-hover)",
     transition: "ease-in 0.25s",
-    opacity: 0.5,
   }
 });
 
@@ -65,7 +71,7 @@ export const dragReadyStyle = css({
     width: "100%",
     height: "100%",
     borderRadius: rowRadius,
-    backgroundColor: "hsla(var(--color-accent-1-hsl), 0.7)",
+    backgroundColor: accentTint(35),
   }
 });
 
@@ -79,6 +85,6 @@ export const draggingStyle = css({
     width: "100%",
     height: "100%",
     borderRadius: rowRadius,
-    backgroundColor: "hsla(var(--color-accent-1-hsl), 0.7)",
+    backgroundColor: accentTint(35),
   }
 });

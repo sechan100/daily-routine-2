@@ -2,7 +2,7 @@
 import { keyframes } from "@emotion/react";
 import { t } from "@shared/i18n";
 import { WEEKS_WIDGET_HEIGHT } from "@widgets/weeks";
-import { NOTE_CONTENT_MAX_WIDTH, NOTE_HEADER_HEIGHT } from "./NoteHeader";
+import { NOTE_CONTENT_MAX_WIDTH, NOTE_HEADER_HEIGHT, NOTE_PROGRESS_HEIGHT } from "./NoteHeader";
 
 
 const pulse = keyframes({
@@ -38,26 +38,27 @@ export const NoteSkeleton = () => {
     >
       <div css={{ height: WEEKS_WIDGET_HEIGHT, flexShrink: 0 }} />
       <div css={{
+        boxSizing: "border-box",
         flexShrink: 0,
-        borderBottom: "1px solid var(--background-modifier-border)",
+        width: "100%",
+        maxWidth: NOTE_CONTENT_MAX_WIDTH,
+        margin: "0 auto",
+        padding: "0 14px",
       }}>
         <div css={{
           display: "flex",
           alignItems: "center",
-          boxSizing: "border-box",
           height: NOTE_HEADER_HEIGHT,
-          maxWidth: NOTE_CONTENT_MAX_WIDTH,
-          margin: "0 auto",
-          padding: "0 0.75em",
         }}>
           <div css={{ ...blockCss, width: "7em", height: "1.1em" }} />
         </div>
+        <div css={{ ...blockCss, height: NOTE_PROGRESS_HEIGHT }} />
       </div>
       <div css={{
         width: "100%",
         maxWidth: NOTE_CONTENT_MAX_WIDTH,
         margin: "0 auto",
-        padding: "0.75em",
+        padding: "16px 14px",
         boxSizing: "border-box",
         display: "flex",
         flexDirection: "column",

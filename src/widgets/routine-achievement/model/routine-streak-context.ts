@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import { RoutineStreak } from "./streak";
+import { RoutineStreak } from "@features/streak";
 
 
 /**

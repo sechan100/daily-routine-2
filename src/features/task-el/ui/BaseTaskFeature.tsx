@@ -1,16 +1,16 @@
 /** @jsxImportSource @emotion/react */
 import { css } from '@emotion/react';
-import { RoutineNote, Task, TaskGroup, TaskState } from '@entities/note';
+import { NoteEntity, RoutineNote, Task, TaskGroup } from '@entities/note';
 import { useRoutineNote } from "@features/note";
 import { Touchable } from '@shared/components/Touchable';
 import { dr } from '@shared/utils/daily-routine-bem';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useTaskDnd } from '../dnd/use-task-dnd';
-import { changeTaskState } from '../model/change-task-state';
+import { advanceTask, changeTaskState } from '../model/change-task-state';
 import { CancelLineName } from './CancelLineName';
 import { TaskCheckbox } from './TaskCheckbox';
-import { OptionIcon } from './OptionIcon';
-import { baseHeaderStyle, dragReadyStyle, draggingStyle, elementHeight, focusRingStyle, pressedStyle, rowRadius } from './base-element-style';
+import { RowActions } from './RowActions';
+import { baseHeaderStyle, dragReadyStyle, draggingStyle, elementHeightStyle, focusRingStyle, pressedStyle, rowRadius } from './base-element-style';
 import { DELAY_TOUCH_START } from '../dnd/dnd-context';
 import { Menu, Notice } from 'obsidian';
 import { showMenu } from '@shared/components/Menu';
@@ -18,7 +18,7 @@ import { isMobile } from '@shared/utils/plugin-service-locator';
 import { doConfirm } from '@shared/components/modal/confirm-modal';
 import { DR_SETTING } from '@app/settings/setting-provider';
 import { ButtonBase } from '@mui/material';
-import { t } from '@shared/i18n';
+import { formatNumber, t } from '@shared/i18n';
 import type { TouchRippleActions } from '@mui/material/ButtonBase';
 
 
@@ -31,15 +31,21 @@ const endSideRadius = {
 
 // 안내선·들여쓰기는 논리 속성(inline-start)으로 그려서 오른쪽→왼쪽 언어(아랍어 등)에서는 오른쪽에 놓이게 한다.
 const indentStyle = css({
-  borderInlineStart: "1px solid var(--color-base-30)",
+  borderInlineStart: "1px solid var(--background-modifier-border)",
   margin: 0,
-  marginInlineStart: "13px",
+  marginInlineStart: "16px",
   paddingInlineStart: "9px",
   // 시작 쪽 안내선이 둥글게 말리지 않도록 끝 쪽 모서리만 둥글게
   ...endSideRadius,
 })
 
 const bem = dr("task");
+
+// 여러 번 하는 task는 잇따라 누르므로 짧게 막는다.
+const TOUCH_LOCK_MS = 500;
+const COUNTING_TOUCH_LOCK_MS = 250;
+// 목표를 채운 뒤 이어서 누른 것이 완료를 풀지 않도록 길게 막는다.
+const GOAL_REACHED_TOUCH_LOCK_MS = 1000;
 
 type TaskMode = "idle" | "pressed" | "drag-ready" | "dragging";
 
@@ -49,6 +55,8 @@ interface TaskProps<T extends Task> {
   onOptionMenu: (m: Menu, task: T) => void | Promise<void>;
 
   className?: string;
+  // 행 끝에 보여줄 정보(연속 기록 등)
+  info?: React.ReactNode;
   onTaskReorder?: (note: RoutineNote, task: T) => void;
   onStateChange?: (task: T) => void;
 }
@@ -56,6 +64,7 @@ export const BaseTaskFeature = React.memo(<T extends Task>({
   task,
   parent,
   className,
+  info,
   onTaskReorder,
   onOptionMenu,
   onStateChange
@@ -123,9 +132,9 @@ export const BaseTaskFeature = React.memo(<T extends Task>({
   const toggleTask = useCallback(async () => {
     if(disableTouch.current) return;
     disableTouch.current = true;
+    let lockMs = task.progress ? COUNTING_TOUCH_LOCK_MS : TOUCH_LOCK_MS;
 
     try {
-      const destState: TaskState = task.state === "un-checked" ? "accomplished" : "un-checked";
       let doUncheck = true;
       if(DR_SETTING.confirmUncheckTask() && task.state !== "un-checked"){
          doUncheck = await doConfirm({
@@ -136,9 +145,13 @@ export const BaseTaskFeature = React.memo(<T extends Task>({
         })
       }
       if(doUncheck){
-        const newNote = await changeTaskState(note, task.name, destState);
+        const newNote = task.state === "un-checked"
+          ? await advanceTask(note, task.name)
+          : await changeTaskState(note, task.name, "un-checked");
         routineNote.setNote(newNote);
-        if(onStateChange) onStateChange({ ...task, checked: destState });
+        const changed = NoteEntity.findTask(newNote, task.name);
+        if(task.progress && changed?.state === "accomplished") lockMs = GOAL_REACHED_TOUCH_LOCK_MS;
+        if(changed) onStateChange?.(changed as T);
       }
     } catch(error) {
       console.error(error);
@@ -147,9 +160,12 @@ export const BaseTaskFeature = React.memo(<T extends Task>({
       // HACK: 빠르게 인접한 task를 클릭하면 클릭히 씹히거나 두번 클릭되는 문제가 있어서, 일단 0.5초 정도 막아둠으로 해결
       window.setTimeout(() => {
         disableTouch.current = false;
-      }, 500);
+      }, lockMs);
     }
   }, [note, onStateChange, routineNote, task])
+
+  const { progress } = task;
+  const isCounting = task.state === "un-checked" && progress !== undefined && progress.count > 0;
 
   const onClick = useCallback((e: React.TouchEvent | React.MouseEvent) => {
     // HACK: 이유는 모르겠지만 이거 안하면 모바일 환경에서 모달이 열리자마다 닫혀버림.
@@ -182,14 +198,14 @@ export const BaseTaskFeature = React.memo(<T extends Task>({
       <ButtonBase
         component="div"
         role="checkbox"
-        aria-checked={task.state !== "un-checked"}
+        aria-checked={isCounting ? "mixed" : task.state !== "un-checked"}
         focusRipple={false}
         touchRippleRef={rippleRef}
         onKeyDown={onKeyDown}
         css={[
           {
             ".MuiTouchRipple-child": {
-              backgroundColor: "var(--color-accent-1) !important",
+              backgroundColor: "var(--interactive-accent) !important",
             },
             width: "100%",
             minWidth: 0,
@@ -209,31 +225,41 @@ export const BaseTaskFeature = React.memo(<T extends Task>({
           longPressDelay={DELAY_TOUCH_START}
           onPressChange={onPressChange}
           onAfterLongPressDelay={onAfterLongPressDelay}
-          css={{
+          css={[elementHeightStyle, {
             display: "flex",
             alignItems: "center",
             justifyContent: "start",
+            gap: 10,
             width: "100%",
             minWidth: 0,
-            height: elementHeight,
             padding: 0,
-            paddingInlineStart: "0.5em",
+            paddingInlineStart: 8,
             margin: "0 0",
             cursor: "pointer",
-            lineHeight: 1
-          }}
+            lineHeight: 1.3,
+          }]}
         >
-          <TaskCheckbox 
+          <TaskCheckbox
             state={task.state}
-            size={13}
-            css={{
-              marginInlineEnd: "0.5em",
-            }}
+            ratio={progress && progress.count / progress.goal}
           />
           <CancelLineName name={task.name} cancel={task.state !== "un-checked"} />
+          {progress && (
+            <span
+              className={bem("count")}
+              css={{
+                flexShrink: 0,
+                fontSize: "var(--font-ui-smaller)",
+                color: isCounting ? "var(--interactive-accent)" : "var(--text-faint)",
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {formatNumber(progress.count)}/{formatNumber(progress.goal)}
+            </span>
+          )}
         </Touchable>
       </ButtonBase>
-      <OptionIcon label={t("tasks.task.options")} onOptionMenu={(m) => onOptionMenu(m, task)} />
+      <RowActions menuLabel={t("tasks.task.options")} onOptionMenu={(m) => onOptionMenu(m, task)} info={info} />
       {indicator}
     </div>
   )

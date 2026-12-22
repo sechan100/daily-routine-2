@@ -23,8 +23,8 @@ const baseStyle = css({
     transform: "translateY(-50%) scaleX(0)",
     transformOrigin: "left center",
     transition: "transform 200ms ease-out",
-    height: "1.5px", // check 취소선 두께
-    background: "var(--text-muted)", // check 취소선 색
+    height: "1px", // check 취소선 두께
+    background: "var(--text-faint)", // check 취소선 색
   },
   // 오른쪽→왼쪽 언어에서는 취소선이 글자의 시작(오른쪽)부터 그어진다.
   ".mod-rtl &::after": {
@@ -40,7 +40,7 @@ const baseStyle = css({
 
 // check된 상태: 글자를 흐리게 하고 취소선을 긋는다.
 const cancelStyle = css({
-  color: "var(--text-muted)",
+  color: "var(--text-faint)",
   "&:after": {
     transform: "translateY(-50%) scaleX(1)",
   }

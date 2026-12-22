@@ -11,6 +11,8 @@ export interface DailyRoutinePluginSettings {
   confirmUncheckTask: boolean;
   // 그날 처음 오늘 노트를 열 때 지난 노트의 끝내지 못한 todo를 옮겨온다.
   carryOverTodos: boolean;
+  // 노트 화면에서 완료한 항목을 숨긴다. 노트 화면의 메뉴로 바꾼다.
+  hideCompletedTasks: boolean;
   defaultRoutineShowOnCalendar: boolean;
   defaultTodoShowOnCalendar: boolean;
 }
@@ -22,6 +24,7 @@ export const DEFAULT_SETTINGS: DailyRoutinePluginSettings = {
   confirmUncheckTask: true,
   // 지난 노트의 내용을 바꾸는 동작이므로 사용자가 켜야만 한다.
   carryOverTodos: false,
+  hideCompletedTasks: false,
   defaultRoutineShowOnCalendar: false,
   defaultTodoShowOnCalendar: true
 }

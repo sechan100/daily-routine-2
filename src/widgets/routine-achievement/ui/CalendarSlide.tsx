@@ -1,6 +1,7 @@
 /** @jsxImportSource @emotion/react */
 
-import { isRoutineTask, NoteEntity, noteRepository, TaskState } from "@entities/note";
+import { isRoutineTask, NoteEntity, noteRepository } from "@entities/note";
+import { RoutineOccurrence, RoutineStreakCalculator } from "@features/streak";
 import { BaseCalendar, CalendarStyleOptions } from "@shared/components/BaseCalendar";
 import { StatChips, STAT_CHIPS_HEIGHT } from "@shared/components/StatChips";
 import { countCalendarWeeks, layoutCalendarRows } from "@shared/components/swipeable-calendar/calendar-grid";
@@ -13,7 +14,6 @@ import { useToday } from "@shared/today/use-today";
 import { useAsync } from "@shared/utils/use-async";
 import { useCallback, useEffect, useMemo } from "react";
 import { useRoutineStreak } from "../model/routine-streak-context";
-import { RoutineStreakCalculator } from "../model/streak";
 import { useRoutineSelector } from "../model/use-routine-selector";
 import { CalendarTile } from "./CalendarTile";
 
@@ -66,8 +66,8 @@ export const CalendarSlide = ({
     currentRoutine,
   ), [currentRoutine, notes]);
 
-  const stateByDay = useMemo(() => {
-    return new Map<DayFormat, TaskState>(occurrences.map(o => [o.day.format(), o.state]));
+  const occurrenceByDay = useMemo(() => {
+    return new Map<DayFormat, RoutineOccurrence>(occurrences.map(o => [o.day.format(), o]));
   }, [occurrences]);
 
   const summary = useMemo(() => RoutineStreakCalculator.summarizeMonth(occurrences, month, today), [month, occurrences, today]);
@@ -89,15 +89,16 @@ export const CalendarSlide = ({
 
   const tile = useCallback((day: Day) => {
     if(day.month !== month.monthNum) return <></>;
+    const occurrence = occurrenceByDay.get(day.format());
     return (
       <CalendarTile
-        tile={{ day, state: stateByDay.get(day.format()) ?? "inactive" }}
+        tile={{ day, state: occurrence?.state ?? "inactive", progress: occurrence?.progress }}
         today={today}
         maxHeight={layout.rowHeight}
         loading={loading}
       />
     );
-  }, [layout.rowHeight, loading, month.monthNum, stateByDay, today]);
+  }, [layout.rowHeight, loading, month.monthNum, occurrenceByDay, today]);
 
 
   const onTileClick = useCallback((day: Day) => {

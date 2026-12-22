@@ -1,22 +1,21 @@
 /** @jsxImportSource @emotion/react */
-import { RoutineNote, TaskGroup, TaskGroupEntity } from '@entities/note';
+import { RoutineNote, Task, TaskGroup, TaskGroupEntity } from '@entities/note';
 import { Accordion, AccordionDetails, AccordionSummary, accordionSummaryClasses } from '@mui/material';
 import { Icon } from '@shared/components/Icon';
 import { Touchable } from '@shared/components/Touchable';
 import { dr } from '@shared/utils/daily-routine-bem';
-import { useLeaf } from '@shared/view/use-leaf';
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useGroupDnd } from '../dnd/use-group-dnd';
-import { baseHeaderStyle, draggingStyle, dragReadyStyle, elementHeight, focusRingStyle, pressedStyle, rowRadius } from './base-element-style';
+import { baseHeaderStyle, draggingStyle, dragReadyStyle, elementHeightStyle, focusRingStyle, pressedStyle, rowRadius } from './base-element-style';
 import { DELAY_TOUCH_START } from '../dnd/dnd-context';
-import { OptionIcon } from './OptionIcon';
-import { CancelLineName } from './CancelLineName';
+import { RowActions } from './RowActions';
 import { renderTask } from './render-task-widget';
 import { Menu, Notice } from 'obsidian';
 import { showMenu } from '@shared/components/Menu';
 import { isMobile } from '@shared/utils/plugin-service-locator';
 import { useRoutineNote } from '@features/note';
 import { updateNote } from '../model/update-note';
+import { useIsTaskHidden } from '../model/completed-visibility';
 import { t, formatNumber } from '@shared/i18n';
 
 
@@ -35,16 +34,30 @@ interface Props {
   onGroupReorder?: (note: RoutineNote, group: TaskGroup) => void;
   onGroupClick?: (group: TaskGroup) => void;
 }
-export const BaseTaskGroupFeature = React.memo(({ 
+export const BaseTaskGroupFeature = React.memo((props: Props) => {
+  const isTaskHidden = useIsTaskHidden();
+  const { children } = props.group;
+  const visibleTasks = children.filter(task => !isTaskHidden(task));
+  // 안에 있는 항목을 모두 숨겼으면 그룹도 숨긴다. 처음부터 비어 있던 그룹은 항목을 끌어다 놓을 수 있도록 남긴다.
+  // 드래그는 그룹이 mount될 때 연결되므로, 숨긴 그룹은 아예 unmount한다.
+  if(children.length > 0 && visibleTasks.length === 0) return null;
+  return <VisibleTaskGroup {...props} visibleTasks={visibleTasks} />;
+})
+
+
+interface VisibleTaskGroupProps extends Props {
+  visibleTasks: Task[];
+}
+const VisibleTaskGroup = ({
   group,
+  visibleTasks,
   className,
   onGroupReorder,
   onOptionMenu,
   onGroupClick,
-}: Props) => {
+}: VisibleTaskGroupProps) => {
   const groupRef = useRef<HTMLDivElement>(null);
   const [groupMode, setGroupMode] = useState<GroupMode>("idle");
-  const bgColor = useLeaf(s=>s.leafBgColor);
   const routineNote = useRoutineNote();
   const { note } = routineNote;
 
@@ -172,7 +185,7 @@ export const BaseTaskGroupFeature = React.memo(({
         expanded={open}
         onChange={() => { void changeOpen(!open); }}
         css={{
-          backgroundColor: bgColor,
+          backgroundColor: "transparent",
           "&::before": {
             display: "none",
           }
@@ -196,18 +209,18 @@ export const BaseTaskGroupFeature = React.memo(({
             longPressDelay={DELAY_TOUCH_START}
             onPressChange={onPressChange}
             onAfterLongPressDelay={onAfterLongPressDelay}
-            css={{
+            css={[elementHeightStyle, {
               display: "flex",
               alignItems: "center",
               justifyContent: "start",
               width: "100%",
               minWidth: 0,
-              height: elementHeight,
-              paddingInlineStart: "0.3em",
+              // 접기 화살표의 가운데를 그룹 밖 체크박스의 가운데와 맞춘다.
+              paddingInlineStart: 8,
               margin: "0 0",
               cursor: "pointer",
-              lineHeight: 1
-            }}
+              lineHeight: 1.3,
+            }]}
           >
             <AccordionSummary
               component={'div'}
@@ -218,15 +231,21 @@ export const BaseTaskGroupFeature = React.memo(({
                   width: "100%",
                   minWidth: 0,
                   flexDirection: "row-reverse",
-                  gap: "0.5em",
-                  fontWeight: "500",
+                  gap: 10,
+                  fontFamily: "inherit",
+                  fontSize: "var(--font-ui-small)",
+                  fontWeight: "var(--font-semibold)",
+                  color: "var(--text-muted)",
                   borderRadius: rowRadius,
 
                   // 긴 그룹 이름이 줄어들며 ellipsis 되도록
                   [`& .${accordionSummaryClasses.content}`]: {
                     minWidth: 0,
                     alignItems: "center",
-                    columnGap: "0.5em",
+                    columnGap: 8,
+                  },
+                  [`& .${accordionSummaryClasses.expandIconWrapper}`]: {
+                    color: "var(--text-faint)",
                   },
 
                   // 열림상태
@@ -241,10 +260,18 @@ export const BaseTaskGroupFeature = React.memo(({
                 focusRingStyle,
               ]}
             >
-              <CancelLineName
-                name={group.name}
-                cancel={isAllSubTasksChecked}
-              />
+              <span
+                className={bem("name")}
+                dir="auto"
+                css={{
+                  minWidth: 0,
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {group.name}
+              </span>
               {!isEmpty && (
                 <span
                   className={bem("progress")}
@@ -252,7 +279,7 @@ export const BaseTaskGroupFeature = React.memo(({
                     flexShrink: 0,
                     fontSize: "var(--font-ui-smaller)",
                     fontWeight: "normal",
-                    color: "var(--text-muted)",
+                    color: isAllSubTasksChecked ? "var(--interactive-accent)" : "var(--text-faint)",
                     fontVariantNumeric: "tabular-nums",
                   }}
                 >
@@ -261,15 +288,15 @@ export const BaseTaskGroupFeature = React.memo(({
               )}
             </AccordionSummary>
           </Touchable>
-          <OptionIcon label={t("tasks.group.options")} onOptionMenu={(m) => onOptionMenu?.(m, group)} />
+          <RowActions menuLabel={t("tasks.group.options")} onOptionMenu={(m) => onOptionMenu?.(m, group)} />
           {indicator}
         </header>
         {!isEmpty && (
           <AccordionDetails css={{padding: "0"}}>
-            {group.children.map(task => renderTask(task, group))}
+            {visibleTasks.map(task => renderTask(task, group))}
           </AccordionDetails>
         )}
       </Accordion>
     </div>
   )
-})
+}

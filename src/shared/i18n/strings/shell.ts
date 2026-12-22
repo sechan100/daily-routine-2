@@ -18,6 +18,7 @@ export const shellStrings = defineStrings({
     "shell.action.carryOverTodos": "Bring unfinished todos to today",
     "shell.action.syncNotes": "Sync notes with routines",
     "shell.action.goToToday": "Go to today",
+    "shell.action.hideCompleted": "Hide completed",
 
     // 명령 팔레트
     "shell.command.openView": "Open routine view",
@@ -30,6 +31,9 @@ export const shellStrings = defineStrings({
 
     // 노트 화면
     "shell.note.empty": "No tasks for this day",
+    "shell.note.progress": "{done} of {total} done",
+    "shell.note.allDone": "All done",
+    "shell.note.showCompleted": "Show completed ({count})",
     "shell.note.moreOptions": "More options",
     "shell.note.synced": "Notes synced with routines.",
     "shell.note.loadFailed": "Failed to load routine note: {message}",
@@ -69,6 +73,7 @@ export const shellStrings = defineStrings({
     "shell.action.carryOverTodos": "끝내지 못한 할 일을 오늘로 가져오기",
     "shell.action.syncNotes": "루틴 변경사항을 노트에 반영",
     "shell.action.goToToday": "오늘로 이동",
+    "shell.action.hideCompleted": "완료한 항목 숨기기",
 
     "shell.command.openView": "루틴 뷰 열기",
     "shell.command.previousDay": "이전 날로 이동",
@@ -79,6 +84,9 @@ export const shellStrings = defineStrings({
     "shell.command.openTodayNoteFailed": "오늘의 루틴 노트를 열지 못했습니다.",
 
     "shell.note.empty": "이날에는 항목이 없습니다",
+    "shell.note.progress": "{total}개 중 {done}개 완료",
+    "shell.note.allDone": "모두 완료",
+    "shell.note.showCompleted": "완료한 항목 {count}개 보기",
     "shell.note.moreOptions": "더 보기",
     "shell.note.synced": "루틴 변경사항을 노트에 반영했습니다.",
     "shell.note.loadFailed": "루틴 노트를 불러오지 못했습니다: {message}",

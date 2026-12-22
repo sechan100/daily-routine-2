@@ -1,4 +1,5 @@
 import { NoteEntity, RoutineTask, TaskEntity, TaskGroup, TaskState } from "@entities/note";
+import { StreakBadge, useRoutineStreakOf } from "@features/streak";
 import { BaseTaskFeature } from "@features/task-el";
 import React, { useCallback } from "react";
 import { useRoutineOptionModal } from "./routine-option";
@@ -6,7 +7,7 @@ import { useRoutineActions } from "../use-routine-actions";
 import { routineRepository } from "@entities/routine";
 import { Menu, Notice } from "obsidian";
 import { doConfirm } from "@shared/components/modal/confirm-modal";
-import { changeTaskState } from "@features/task-el/model/change-task-state";
+import { changeTaskState, stepBackTask } from "@features/task-el/model/change-task-state";
 import { updateNote } from "@features/task-el/model/update-note";
 import { useRoutineNote } from "@features/note";
 import { ResultAsync } from "neverthrow";
@@ -21,6 +22,7 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
   const { deleteRoutine, setRoutineEnabled } = useRoutineActions();
   const noteStore = useRoutineNote();
   const { note } = noteStore;
+  const streak = useRoutineStreakOf(task.name);
 
 
   const removeRoutineFromNoteOnly = useCallback(async () => {
@@ -55,6 +57,15 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
     }
   }, [note, noteStore, task.name])
 
+  const stepBack = useCallback(async () => {
+    try {
+      noteStore.setNote(await stepBackTask(note, task.name));
+    } catch(e) {
+      console.error("Failed to undo one count.", e);
+      new Notice(t("tasks.task.updateFailed", { name: task.name }));
+    }
+  }, [note, noteStore, task.name])
+
 
   const onOptionMenu = useCallback(async (m: Menu) => {
     const routineResult = await (ResultAsync.fromThrowable(async () => await routineRepository.load(task.name)))();
@@ -82,6 +93,20 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
         RoutineOptionModal.open({ routine });
       })
     })
+
+    // 하루에 여러 번 하는 루틴은 누를 때마다 한 번씩 늘어나므로, 한 번에 끝내거나 잘못 누른 것을 되돌릴 길을 둔다.
+    if(task.progress && task.state === "un-checked"){
+      m.addItem(i => {
+        i.setTitle(t("tasks.menu.complete"));
+        i.setIcon("check-check");
+        i.onClick(() => checkAs("accomplished"));
+      })
+      task.progress.count > 0 && m.addItem(i => {
+        i.setTitle(t("tasks.menu.stepBack"));
+        i.setIcon("undo-2");
+        i.onClick(stepBack);
+      })
+    }
 
     task.state !== "failed" && m.addItem(i => {
       i.setTitle(t("tasks.menu.checkAsFailed"));
@@ -113,7 +138,7 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
       i.setIcon("trash");
       i.onClick(() => deleteRoutine(task.name));
     })
-  }, [RoutineOptionModal, checkAs, deleteRoutine, removeRoutineFromNoteOnly, setRoutineEnabled, task.name, task.state])
+  }, [RoutineOptionModal, checkAs, deleteRoutine, removeRoutineFromNoteOnly, setRoutineEnabled, stepBack, task.name, task.progress, task.state])
   
 
   return (
@@ -122,6 +147,7 @@ export const RoutineTaskWidget = React.memo(({ task, parent }: RoutineTaskProps)
         parent={parent}
         className="dr-routine-task"
         task={task}
+        info={<StreakBadge count={streak} />}
         onOptionMenu={onOptionMenu}
       />
       <RoutineOptionModal />

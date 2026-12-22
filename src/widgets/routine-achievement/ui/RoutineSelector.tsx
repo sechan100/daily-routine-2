@@ -63,6 +63,11 @@ export const RoutineSelector = ({
           height: 36,
           justifyContent: "space-between",
           gap: 8,
+          padding: "0 12px",
+          borderRadius: "var(--radius-m)",
+          boxShadow: "none",
+          backgroundColor: "var(--background-modifier-hover)",
+          fontWeight: "var(--font-medium)",
           cursor: "pointer",
         }}
       >

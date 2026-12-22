@@ -1,13 +1,12 @@
 /** @jsxImportSource @emotion/react */
-import { NoteEntity, noteRepository } from '@entities/note';
 import { routineRepository } from '@entities/routine';
+import { RoutineStreakCalculator, useNoteHistory } from '@features/streak';
 import { SwipeableCalendar } from '@shared/components/swipeable-calendar/SwipeableCalendar';
 import { Month } from '@shared/period/month';
 import { useToday } from '@shared/today/use-today';
 import { useAsync } from '@shared/utils/use-async';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { RoutineStreakContext } from '../model/routine-streak-context';
-import { DayTasks, RoutineStreakCalculator, STREAK_WINDOW_DAYS } from '../model/streak';
 import { useRoutineSelector } from '../model/use-routine-selector';
 import { CalendarSlide } from './CalendarSlide';
 import { RoutineSelector, ROUTINE_SELECTOR_HEIGHT } from './RoutineSelector';
@@ -28,16 +27,7 @@ export const RoutineAchievementWidget = ({
   const today = useToday(s => s.today);
   const routinesAsync = useAsync(async () => await routineRepository.loadAll(), []);
 
-  // 연속 기록 계산용 최근 1년 노트. 마운트마다(그리고 날짜가 바뀔 때만) 한 번 불러온다.
-  const historyAsync = useAsync(async () => {
-    return await noteRepository.loadBetween(today.clone(m => m.subtract(STREAK_WINDOW_DAYS - 1, "day")), today);
-  }, [today]);
-
-  const history = useMemo<DayTasks[] | null>(() => {
-    if(historyAsync.error) return [];
-    if(!historyAsync.value) return null;
-    return historyAsync.value.map(note => ({ day: note.day, tasks: NoteEntity.flatten(note) }));
-  }, [historyAsync.error, historyAsync.value]);
+  const history = useNoteHistory();
 
   // 선택지: 현재 루틴(정렬 순서) 다음에, 최근 1년 노트에만 남은 루틴(삭제·이름 변경 전)을 최근 것부터 붙인다.
   const knownRoutines = useMemo(() => {

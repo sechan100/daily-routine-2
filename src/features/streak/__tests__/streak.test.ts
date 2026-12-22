@@ -1,7 +1,7 @@
 import { Task, TaskState } from "@entities/note/domain/note.type";
 import { Day } from "@shared/period/day";
 import { Month } from "@shared/period/month";
-import { DayTasks, RoutineOccurrence, RoutineStreakCalculator } from "@widgets/routine-achievement/model/streak";
+import { DayTasks, RoutineOccurrence, RoutineStreakCalculator } from "../streak";
 
 jest.mock("@app/settings/setting-provider", () => ({
   DR_SETTING: {
@@ -9,7 +9,7 @@ jest.mock("@app/settings/setting-provider", () => ({
   },
 }));
 
-const { collectOccurrences, computeStreak, summarizeMonth } = RoutineStreakCalculator;
+const { collectOccurrences, computeStreak, currentStreaks, summarizeMonth } = RoutineStreakCalculator;
 
 const ROUTINE = "Workout";
 
@@ -203,5 +203,36 @@ describe("summarizeMonth", () => {
   it("회차가 없는 월은 0/0", () => {
     const apr = new Month(Day.fromString("2025-04-01"));
     expect(summarizeMonth(os, apr, at("2025-04-20"))).toEqual({ done: 0, scheduled: 0 });
+  });
+});
+
+
+describe("currentStreaks", () => {
+  const names = ["Workout", "Read", "Piano", "Never"];
+  const days = [
+    dayTasks("2025-01-08", task("Workout", "accomplished"), task("Read", "accomplished"), task("Piano", "accomplished")),
+    dayTasks("2025-01-09", task("Workout", "failed"), task("Read", "accomplished"), task("Read", "un-checked", "todo")),
+    dayTasks("2025-01-11", task("Workout", "accomplished"), task("Read", "skipped"), task("Piano", "accomplished")),
+    dayTasks("2025-01-12", task("Workout", "accomplished"), task("Read", "accomplished"), task("Piano", "un-checked")),
+    dayTasks("2025-01-13", task("Workout", "accomplished"), task("Read", "un-checked")),
+  ];
+
+  it("어느 날을 기준으로 해도 computeStreak의 현재 기록과 같다", () => {
+    for(const date of ["2025-01-08", "2025-01-09", "2025-01-11", "2025-01-12", "2025-01-13", "2025-01-20"]){
+      const lastDay = Day.fromString(date);
+      const expected = names.map(name => [name, computeStreak(collectOccurrences(days, name), lastDay).current]);
+      expect(Array.from(currentStreaks(days, names, lastDay))).toEqual(expected);
+    }
+  });
+
+  it("지난 날까지의 기록만 볼 때, 그날 하지 않은 루틴은 끊긴 것으로 본다", () => {
+    const untilPast = days.slice(0, 4);
+    expect(currentStreaks(untilPast, ["Piano"], Day.fromString("2025-01-12")).get("Piano")).toBe(2);
+    expect(currentStreaks(untilPast, ["Piano"], Day.fromString("2025-01-13")).get("Piano")).toBe(0);
+  });
+
+  it("기준일에 아직 하지 않은 루틴은 전날까지의 기록을 보여준다", () => {
+    const streaks = currentStreaks(days, names, Day.fromString("2025-01-13"));
+    expect(Object.fromEntries(streaks)).toEqual({ Workout: 3, Read: 3, Piano: 0, Never: 0 });
   });
 });

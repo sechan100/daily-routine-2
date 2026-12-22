@@ -36,6 +36,15 @@ export const DR_SETTING = {
     return s().carryOverTodos;
   },
 
+  hideCompletedTasks(){
+    return s().hideCompletedTasks;
+  },
+
+  setHideCompletedTasks(hide: boolean){
+    plugin().settings = { ...s(), hideCompletedTasks: hide };
+    void plugin().saveSettings();
+  },
+
   defaultRoutineShowOnCalendar(){
     return s().defaultRoutineShowOnCalendar;
   },

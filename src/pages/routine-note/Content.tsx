@@ -1,8 +1,10 @@
 /** @jsxImportSource @emotion/react */
-import { isTask, isTaskGroup } from '@entities/note';
+import { isTask, isTaskGroup, NoteEntity } from '@entities/note';
 import { noteViewEvents, onTodosCarriedOver, useNoteFileSync, useRoutineNote } from "@features/note";
-import { renderTask, TaskDndContext } from '@features/task-el';
-import { t } from '@shared/i18n';
+import { RoutineStreaksContext, useRoutineStreaks } from '@features/streak';
+import { HiddenTasksContext, isTaskHidden, renderTask, TaskDndContext, useHiddenTasks } from '@features/task-el';
+import { DR_SETTING } from '@app/settings/setting-provider';
+import { formatNumber, t } from '@shared/i18n';
 import { Day } from '@shared/period/day';
 import { useToday } from '@shared/today/use-today';
 import { dr } from "@shared/utils/daily-routine-bem";
@@ -11,7 +13,7 @@ import { TaskGroupWidget, useCreateGroupModal } from '@widgets/task-group';
 import { confirmCarryOverTodos, useAddTodoModal } from '@widgets/todo';
 import { WeeksWidget } from "@widgets/weeks";
 import { Menu, Notice } from "obsidian";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useRoutineMutationMerge } from '@features/merge-note';
 import { NoteEmptyState } from './NoteEmptyState';
 import { NOTE_CONTENT_MAX_WIDTH, NoteHeader } from './NoteHeader';
@@ -33,6 +35,16 @@ export const RoutineNoteContent = () => {
   useNoteFileSync();
   useTodayRollover();
   const today = useToday(s => s.today);
+
+  const performance = useMemo(() => NoteEntity.getPerformance(note), [note]);
+  const streaks = useRoutineStreaks(note, today);
+
+  const [hideCompleted, setHideCompleted] = useState(() => DR_SETTING.hideCompletedTasks());
+  const hiddenTasks = useHiddenTasks(note, hideCompleted);
+  const changeHideCompleted = useCallback((hide: boolean) => {
+    setHideCompleted(hide);
+    DR_SETTING.setHideCompletedTasks(hide);
+  }, []);
 
   // 명령 구독 콜백에서 최신 노트를 읽기 위한 ref
   const noteRef = useRef(note);
@@ -115,6 +127,12 @@ export const RoutineNoteContent = () => {
 
     m.addSeparator();
     m.addItem(item => {
+      item.setIcon("eye-off");
+      item.setTitle(t("shell.action.hideCompleted"));
+      item.setChecked(hideCompleted);
+      item.onClick(() => changeHideCompleted(!hideCompleted));
+    });
+    m.addItem(item => {
       item.setIcon(allRoutinesIcon);
       item.setTitle(t("shell.action.allRoutines"));
       item.onClick(openRoutineList);
@@ -133,7 +151,7 @@ export const RoutineNoteContent = () => {
         void syncNotesWithRoutines();
       });
     });
-  }, [CreateGroupModal, carryOverTodos, openAddTodo, openRoutineList, openStartRoutine, syncNotesWithRoutines]);
+  }, [CreateGroupModal, carryOverTodos, changeHideCompleted, hideCompleted, openAddTodo, openRoutineList, openStartRoutine, syncNotesWithRoutines]);
 
   // 날짜를 바꾸면 목록을 맨 위부터 보여준다.
   // 실제 스크롤 컨테이너는 TaskDndContext 안쪽에 있으므로, 목록에서 바깥 컨테이너까지 올라가며 모두 되돌린다.
@@ -149,6 +167,15 @@ export const RoutineNoteContent = () => {
       el = el.parentElement;
     }
   }, [dayKey]);
+
+  // 숨겨진 항목이나 사라진 단추에 포커스가 있었으면 목록으로 옮긴다. 그러지 않으면 키보드로 쓰는 사람은 화면 맨 앞부터 다시 이동해야 한다.
+  const lastFocusedRef = useRef<Element | null>(null);
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if(!list || !lastFocusedRef.current || lastFocusedRef.current.isConnected) return;
+    lastFocusedRef.current = null;
+    if(list.ownerDocument.activeElement === list.ownerDocument.body) list.focus({ preventScroll: true });
+  }, [hiddenTasks]);
 
   const isEmpty = note.children.length === 0;
 
@@ -167,6 +194,7 @@ export const RoutineNoteContent = () => {
         className={bem("header")}
         day={note.day}
         today={today}
+        performance={performance}
         onGoToToday={goToToday}
         onAddTodo={openAddTodo}
         onMenuShow={onNoteMenuShow}
@@ -183,27 +211,52 @@ export const RoutineNoteContent = () => {
         <TaskDndContext>
           <div
             ref={listRef}
+            tabIndex={-1}
+            onFocus={e => { lastFocusedRef.current = e.target; }}
             css={{
+              outline: "none",
+              boxSizing: "border-box",
               maxWidth: NOTE_CONTENT_MAX_WIDTH,
               margin: "0 auto",
+              padding: isEmpty ? undefined : "6px 6px 16px",
               height: isEmpty ? "100%" : undefined,
             }}
           >
-            {isEmpty ? (
-              <NoteEmptyState onAddTodo={openAddTodo} onStartRoutine={openStartRoutine} />
-            ) : note.children.map(el => {
-              if(isTaskGroup(el)) {
-                return (
-                  <TaskGroupWidget
-                    key={`${note.day.format()}-${el.elementType}-${el.name}`}
-                    group={el}
-                  />)
-              } else if(isTask(el)) {
-                return renderTask(el, null);
-              } else {
-                return null;
-              }
-            })}
+            <RoutineStreaksContext.Provider value={streaks}>
+              <HiddenTasksContext.Provider value={hiddenTasks}>
+                {isEmpty ? (
+                  <NoteEmptyState onAddTodo={openAddTodo} onStartRoutine={openStartRoutine} />
+                ) : note.children.map(el => {
+                  if(isTaskGroup(el)) {
+                    return (
+                      <TaskGroupWidget
+                        key={`${note.day.format()}-${el.elementType}-${el.name}`}
+                        group={el}
+                      />)
+                  } else if(isTask(el) && !isTaskHidden(hiddenTasks, el)) {
+                    return renderTask(el, null);
+                  } else {
+                    return null;
+                  }
+                })}
+              </HiddenTasksContext.Provider>
+            </RoutineStreaksContext.Provider>
+            {hiddenTasks.size > 0 && (
+              <button
+                type="button"
+                className={`clickable-icon ${bem("show-completed")}`}
+                onClick={() => changeHideCompleted(false)}
+                css={{
+                  height: 32,
+                  margin: "4px 0",
+                  padding: "0 8px",
+                  color: "var(--text-faint)",
+                  fontSize: "var(--font-ui-smaller)",
+                }}
+              >
+                {t("shell.note.showCompleted", { count: formatNumber(hiddenTasks.size) })}
+              </button>
+            )}
           </div>
         </TaskDndContext>
       </div>

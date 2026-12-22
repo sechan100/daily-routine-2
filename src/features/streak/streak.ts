@@ -1,4 +1,4 @@
-import type { Task, TaskState } from "@entities/note";
+import type { Task, TaskProgress, TaskState } from "@entities/note";
 import type { Day } from "@shared/period/day";
 import type { Month } from "@shared/period/month";
 
@@ -20,6 +20,8 @@ export type DayTasks = {
 export type RoutineOccurrence = {
   day: Day;
   state: TaskState;
+  // 하루에 여러 번 하는 루틴이면, 그날 한 횟수
+  progress?: TaskProgress;
 }
 
 export type RoutineStreak = {
@@ -41,7 +43,7 @@ const collectOccurrences = (days: DayTasks[], routineName: string): RoutineOccur
   return days
   .flatMap(({ day, tasks }) => {
     const task = tasks.find(t => t.taskType === "routine" && t.name === routineName);
-    return task ? [{ day, state: task.state }] : [];
+    return task ? [{ day, state: task.state, ...(task.progress ? { progress: task.progress } : {}) }] : [];
   })
   .sort((a, b) => a.day.wholeDayDiff(b.day));
 }
@@ -79,6 +81,27 @@ const computeStreak = (occurrences: RoutineOccurrence[], today: Day): RoutineStr
   return { current, longest };
 }
 
+/**
+ * 여러 루틴의 현재 연속 기록을 한 번에 구한다. 규칙은 computeStreak의 current와 같다.
+ * 최근 날부터 거꾸로 보다가 모든 루틴의 기록이 끊기면 멈추므로, 화면을 그릴 때마다 불러도 된다.
+ * @param days 날짜 오름차순. lastDay 뒤의 날은 보지 않는다.
+ */
+const currentStreaks = (days: DayTasks[], routineNames: string[], lastDay: Day): Map<string, number> => {
+  const streaks = new Map(routineNames.map(name => [name, 0]));
+  const alive = new Set(routineNames);
+  for(let i = days.length - 1; i >= 0 && alive.size > 0; i--){
+    const { day, tasks } = days[i];
+    if(isFuture(day, lastDay)) continue;
+    for(const { taskType, name, state } of tasks){
+      if(taskType !== "routine" || !alive.has(name)) continue;
+      const occurrence: RoutineOccurrence = { day, state };
+      if(state === "accomplished") streaks.set(name, (streaks.get(name) ?? 0) + 1);
+      else if(!isSkipped(occurrence) && !isPendingToday(occurrence, lastDay)) alive.delete(name);
+    }
+  }
+  return streaks;
+}
+
 // 해당 월의 오늘까지 회차 중 완료한 회차 수. 오늘의 미체크 회차는 예정에는 포함된다.
 const summarizeMonth = (occurrences: RoutineOccurrence[], month: Month, today: Day): RoutineMonthSummary => {
   const inMonth = occurrences.filter(o => o.day.isSameMonth(month.startDay) && !isFuture(o.day, today) && !isSkipped(o));
@@ -92,5 +115,6 @@ const summarizeMonth = (occurrences: RoutineOccurrence[], month: Month, today: D
 export const RoutineStreakCalculator = {
   collectOccurrences,
   computeStreak,
+  currentStreaks,
   summarizeMonth,
 }

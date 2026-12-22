@@ -1,6 +1,8 @@
 /** @jsxImportSource @emotion/react */
 import { TaskState } from "@entities/note";
+import { accentTint } from "@shared/components/accent-tint";
 import { dr } from "@shared/utils/daily-routine-bem";
+import { CSSObject } from "@emotion/react";
 import React, { useRef } from "react";
 import { CSSTransition } from "react-transition-group";
 
@@ -21,8 +23,8 @@ const CheckMarkWrapper = React.forwardRef<HTMLSpanElement, { children: React.Rea
         css={{
           // accomplished <-> failed가 바뀔 때 두 마크가 잠깐 겹치므로 서로 밀어내지 않게 띄운다.
           position: "absolute",
-          top: 0,
-          left: 0,
+          inset: 0,
+          margin: "auto",
           display: "block",
           width: size,
           height: size,
@@ -53,7 +55,7 @@ const AccomplishCheckMark = () => {
       points="7 54 35 78 92 7"
       css={{
         strokeWidth: 15,
-        stroke: "var(--color-accent-1)"
+        stroke: "var(--text-on-accent)"
       }}
     />
   )
@@ -62,7 +64,7 @@ const AccomplishCheckMark = () => {
 const FailedCheckMark = () => {
   const x = 15;
   const y = 100 - x;
-  const color = "var(--color-accent-2)";
+  const color = "var(--text-error)";
   return (<>
     <polyline
       points={`${x} ${x} ${y} ${y}`}
@@ -95,42 +97,64 @@ const SkippedCheckMark = () => {
 
 
 
+// 상자와 그 안의 표시 크기(px)
+const BOX_SIZE = 17;
+const MARK_SIZE = 10;
+
+// 상자는 언제나 같은 크기로 남고, 채운 색과 표시만 상태에 따라 바뀐다.
+const boxStateCss: Record<TaskState, CSSObject> = {
+  "un-checked": {
+    borderColor: "var(--checkbox-border-color)",
+  },
+  "accomplished": {
+    borderColor: "var(--interactive-accent)",
+    backgroundColor: "var(--interactive-accent)",
+  },
+  "failed": {
+    borderColor: "transparent",
+    backgroundColor: "color-mix(in srgb, var(--text-error) 16%, transparent)",
+  },
+  "skipped": {
+    borderColor: "transparent",
+    backgroundColor: "var(--background-modifier-border)",
+  },
+};
+
+
 interface Props {
   state: TaskState;
-  className?: string;
-  size?: number;
+  // 하루에 여러 번 하는 task를 지금까지 채운 비율(0~1). 상자를 아래에서부터 그만큼 채운다.
+  ratio?: number;
   customAccomplishedSVG?: React.ReactNode;
   customFailedSVG?: React.ReactNode;
 }
 export const TaskCheckbox = ({
   state,
-  className,
+  ratio = 0,
   customAccomplishedSVG,
   customFailedSVG,
-  size = 15,
 }: Props) => {
-  const isChecked = state !== "un-checked";
   // findDOMNode(StrictMode 경고)를 피하려고 CSSTransition에 노드를 직접 알려준다.
   const accomplishRef = useRef<HTMLSpanElement>(null);
   const failedRef = useRef<HTMLSpanElement>(null);
   const skippedRef = useRef<HTMLSpanElement>(null);
   return (
     <div
-      className={bem("cbx", "", className)}
-      css={{
+      className={bem("cbx")}
+      css={[{
         display: "inline-block",
         position: "relative",
+        boxSizing: "border-box",
         // 이름이 길어도 체크박스가 찌그러지지 않게
         flexShrink: 0,
-        width: `${size}px`,
-        height: `${size}px`,
+        width: BOX_SIZE,
+        height: BOX_SIZE,
 
         // checkbox style
-        border: "0.07em solid var(--background-modifier-border)",
-        borderColor: isChecked ? "transparent" : undefined,
-        borderRadius: "3px",
+        border: "1.5px solid",
+        borderRadius: "5px",
         cursor: "pointer",
-        transition: "border-color 120ms ease-out",
+        transition: "border-color 120ms ease-out, background-color 120ms ease-out",
 
         // 체크: 살짝 튀어나왔다 자리잡는 pop-in, 해제: 빠르게 fade-out
         [`& .${MARK_CLASS}-enter`]: {
@@ -158,7 +182,10 @@ export const TaskCheckbox = ({
             transition: "none",
           },
         },
-      }}
+      }, boxStateCss[state], state === "un-checked" && ratio > 0 && {
+        borderColor: "var(--interactive-accent)",
+        backgroundImage: `linear-gradient(to top, ${accentTint(40)} ${ratio * 100}%, transparent ${ratio * 100}%)`,
+      }]}
     >
       <CSSTransition
         nodeRef={accomplishRef}
@@ -167,7 +194,7 @@ export const TaskCheckbox = ({
         classNames={MARK_CLASS}
         unmountOnExit
       >
-        <CheckMarkWrapper ref={accomplishRef} size={size}>
+        <CheckMarkWrapper ref={accomplishRef} size={MARK_SIZE}>
           {customAccomplishedSVG ?? <AccomplishCheckMark />}
         </CheckMarkWrapper>
       </CSSTransition>
@@ -178,7 +205,7 @@ export const TaskCheckbox = ({
         classNames={MARK_CLASS}
         unmountOnExit
       >
-        <CheckMarkWrapper ref={failedRef} size={size}>
+        <CheckMarkWrapper ref={failedRef} size={MARK_SIZE}>
           {customFailedSVG ?? <FailedCheckMark />}
         </CheckMarkWrapper>
       </CSSTransition>
@@ -189,7 +216,7 @@ export const TaskCheckbox = ({
         classNames={MARK_CLASS}
         unmountOnExit
       >
-        <CheckMarkWrapper ref={skippedRef} size={size}>
+        <CheckMarkWrapper ref={skippedRef} size={MARK_SIZE}>
           <SkippedCheckMark />
         </CheckMarkWrapper>
       </CSSTransition>
